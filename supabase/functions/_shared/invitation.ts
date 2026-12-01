@@ -46,8 +46,16 @@ function escapeHtml(value: string): string {
     .replaceAll('"', "&quot;");
 }
 
+/** Quién es la persona invitada. Sin opciones, el texto es el del administrador (create-company, resend-invite). */
+export type InvitationEmailOptions = { role: "administrator" | "operator"; companyName?: string };
+
 /** Envía el convite con Resend. Devuelve false si falta configuración o si Resend rechaza el envío. */
-export async function sendInvitationEmail(to: string, name: string, link: string): Promise<boolean> {
+export async function sendInvitationEmail(
+  to: string,
+  name: string,
+  link: string,
+  options: InvitationEmailOptions = { role: "administrator" },
+): Promise<boolean> {
   const apiKey = Deno.env.get("RESEND_API_KEY");
   const from = Deno.env.get("RESEND_FROM");
   if (!apiKey || !from) {
@@ -58,6 +66,14 @@ export async function sendInvitationEmail(to: string, name: string, link: string
   const safeName = escapeHtml(name);
   const safeLink = escapeHtml(link);
 
+  // Frase que cambia según quién invita: la plataforma al administrador, o el administrador a su equipo.
+  const reason =
+    options.role === "operator"
+      ? options.companyName
+        ? `A empresa ${options.companyName} convidou-o a usar a app da Mudaro.`
+        : "Foi convidado a usar a app da Mudaro."
+      : "Foi convidado para administrar a sua empresa na Mudaro.";
+
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
@@ -67,7 +83,7 @@ export async function sendInvitationEmail(to: string, name: string, link: string
       subject: "Convite para a Mudaro",
       html: [
         `<p>Olá ${safeName},</p>`,
-        "<p>Foi convidado para administrar a sua empresa na Mudaro.</p>",
+        `<p>${escapeHtml(reason)}</p>`,
         `<p><a href="${safeLink}">Aceitar convite</a></p>`,
         `<p>Se o botão não funcionar, copie este endereço para o navegador:<br>${safeLink}</p>`,
         "<p>Se não esperava este email, pode ignorá-lo.</p>",
@@ -75,7 +91,7 @@ export async function sendInvitationEmail(to: string, name: string, link: string
       text: [
         `Olá ${name},`,
         "",
-        "Foi convidado para administrar a sua empresa na Mudaro.",
+        reason,
         `Aceite o convite neste endereço: ${link}`,
         "",
         "Se não esperava este email, pode ignorá-lo.",
