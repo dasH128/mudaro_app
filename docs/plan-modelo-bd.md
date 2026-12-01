@@ -40,7 +40,7 @@ Las fichas de cliente no son un bloque aparte: pertenecen a cada empresa y se cr
 - MFA obligatorio para plataforma: lo exige `is_platform_user()` (`aal2`), así la base de datos lo impide aunque la app no lo compruebe.
 - `companies` lleva `country_code` (ISO 3166-1 alfa-2, por defecto `PT`). La unicidad es por `(country_code, tax_id)` y el dígito de control del NIF solo se valida cuando el país es `PT`.
 - Notas internas, origen y región van en `company_internal`, con RLS solo para plataforma.
-- La invitación no guarda token: el enlace y su token los genera Supabase Auth. `invitations` solo guarda el estado. Una única invitación pendiente de administrador por empresa (índice parcial). Caducidad de 7 días, provisional.
+- La invitación no guarda token: el enlace y su token los genera Supabase Auth. `invitations` solo guarda el estado. Una única invitación pendiente de administrador por empresa (índice parcial). Caducidad de 7 días, provisional. Desde el 30/11/2026 las invitaciones de operario llevan `crew_member_id` (clave compuesta con `company_id`) y hay una sola pendiente por persona (índice parcial); aceptarla rellena `crew_members.user_id` (migraciones `20261130100000` y `20261201100000`).
 - La auditoría es inmutable: triggers bloquean `update`, `delete` y `truncate`. Sin clave foránea en `company_id`, para que el registro sobreviva a una empresa borrada.
 
 **Vehículos (paso 2)**

@@ -125,7 +125,7 @@ La portada (prototipo P0) usa datos de ejemplo. Con el 6.1 a 6.6 hechos ya hay d
 
 ## Para cuando exista la app del operario
 
-- Invitar operarios y vincular la cuenta a su `crew_members` (RF-03).
+- ~~Invitar operarios y vincular la cuenta a su `crew_members` (RF-03).~~ Hecho en el panel el 01/12/2026 (ver `docs/architecture-system.md`). Falta el inicio de sesión del operario en la app.
 - Vista del operario sin precios (RF-49, RNF-03): funciones `security definer` que devuelven solo lo necesario, sin abrir RLS de `quotes`, `orders` ni `inventories`.
 - Fotos, actas e incidencias desde el móvil, con `source = 'app'`, firma dibujada y ubicación.
 - Sin conexión (RF-56, RNF-07): `id` generados en el móvil, funciones idempotentes y orden de sincronización.

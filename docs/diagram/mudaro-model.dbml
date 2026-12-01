@@ -251,7 +251,7 @@ Table crew_members {
   inactive_reason crew_inactive_reason [note: 'left, other']
   inactive_since date
   inactive_by uuid
-  user_id uuid [unique, note: 'Cuenta de la app del operario, cuando exista']
+  user_id uuid [unique, note: 'Cuenta de la app del operario. Se rellena al aceptar la invitacion (accept_invitation)']
   created_at timestamptz [not null, default: `now()`]
   updated_at timestamptz [not null, default: `now()`]
 
@@ -266,6 +266,7 @@ Table invitations {
   email text [not null]
   name text [not null]
   role company_role [not null]
+  crew_member_id uuid [note: 'Persona del equipo a la que se invita (solo operarios). Una sola invitacion pendiente por persona']
   sent_at timestamptz
   expires_at timestamptz [not null, note: 'Ahora + 7 dias por defecto']
   accepted_at timestamptz
@@ -799,6 +800,7 @@ Table handover_records {
 // Cada tabla de configuración y de gestión cuelga de su empresa (inquilino, RNF-01).
 Ref: company_users.company_id > companies.id
 Ref: invitations.company_id > companies.id
+Ref: invitations.crew_member_id > crew_members.id
 Ref: company_internal.company_id - companies.id
 Ref: vehicles.company_id > companies.id
 Ref: vehicles.inactive_by > company_users.id

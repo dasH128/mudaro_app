@@ -1,6 +1,6 @@
 # Arquitectura · decisiones tomadas
 
-Fecha: 21/10/2026 (actualizado 09/11/2026: pedido y envío, acceso del cliente)
+Fecha: 21/10/2026 (actualizado 09/11/2026: pedido y envío, acceso del cliente; 30/11/2026: invitar operarios)
 
 ## Monorepo con apps separadas
 
@@ -30,6 +30,17 @@ Cambios respecto a `requisitos-mvp.md`, ya trasladados a `requirement-mvp.md` (2
 - RF-65 (P0): alta de empresa desde el panel interno con invitación al administrador por email o enlace. Se añaden RF-66 (lista), RF-67 (detalle) y RF-68 (desactivar y reactivar).
 - RF-01 (autorregistro) pasa a P2.
 - Sección 4: panel interno web y rol de plataforma.
+
+## Invitar operarios (decidido el 30/11/2026)
+
+El administrador invita a una persona de su equipo (`crew_members`) a la app del operario desde el panel de la empresa:
+
+1. El panel llama a la Edge Function `invite-crew-member` con la sesión del administrador. La función comprueba sesión y rol, y la empresa sale de la sesión, no del cuerpo.
+2. La función llama a `create_crew_invitation`, solo ejecutable por `service_role`, que valida la persona (activa y sin cuenta) y el email, y crea la invitación con `role = 'operator'` y `crew_member_id`.
+3. Auth genera el enlace y la función lo envía por email o lo devuelve para copiarlo. El enlace no se guarda, como el de la invitación de empresa.
+4. El operario abre el enlace, define su contraseña en la web y `accept_invitation` crea su `company_users` y rellena `crew_members.user_id`.
+
+Una cuenta pertenece a una sola empresa en el piloto. El email que ya tiene cuenta o una invitación pendiente se rechaza, y quien cambia de empresa usa otro email. Dar de baja a la persona desactiva su cuenta (RF-04). Soportar varias empresas por persona exigiría una tabla intermedia y se decide tras el piloto.
 
 ## Roles
 
