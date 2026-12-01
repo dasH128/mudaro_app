@@ -89,3 +89,65 @@ export function parseCrewActive(
     ? { ok: true, lang: value.lang, crewId: value.crewId, active: true, reason: null }
     : { ok: true, lang: value.lang, crewId: value.crewId, active: false, reason: value.reason };
 }
+
+// Invitar a la app del operario (RF-03). El email lo vuelve a validar la Edge Function y la base de datos.
+
+export type InviteMode = "email" | "link";
+export type InviteErrorCode =
+  | "emailInvalid"
+  | "emailInUse"
+  | "emailPendingElsewhere"
+  | "personInactive"
+  | "alreadyHasAccount"
+  | "notFound"
+  | "failed";
+
+/** `link` solo existe en este estado: el enlace no se guarda en ningún sitio. */
+export type InviteState =
+  | { status: "idle" }
+  | { status: "sent"; email: string }
+  | { status: "link"; link: string }
+  | { status: "error"; code: InviteErrorCode };
+
+const inviteSchema = z.object({
+  lang: z.enum(LOCALES),
+  crewId: z.uuid(),
+  email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
+  mode: z.enum(["email", "link"]),
+});
+
+export function parseInvite(
+  formData: FormData,
+): { ok: true; lang: (typeof LOCALES)[number]; crewId: string; email: string; mode: InviteMode } | { ok: false; code: InviteErrorCode } {
+  const lang = z.enum(LOCALES).safeParse(field(formData, "lang"));
+  const crewId = z.uuid().safeParse(field(formData, "crewId"));
+  if (!lang.success || !crewId.success) return { ok: false, code: "failed" };
+
+  const result = inviteSchema.safeParse({
+    lang: lang.data,
+    crewId: crewId.data,
+    email: field(formData, "email"),
+    mode: field(formData, "mode"),
+  });
+  return result.success ? { ok: true, ...result.data } : { ok: false, code: "emailInvalid" };
+}
+
+/** Código que devuelve la Edge Function `invite-crew-member` → código que traduce el formulario. */
+export function inviteErrorOf(functionCode: string): InviteErrorCode {
+  switch (functionCode) {
+    case "invalid_email":
+      return "emailInvalid";
+    case "email_in_use":
+      return "emailInUse";
+    case "email_pending_elsewhere":
+      return "emailPendingElsewhere";
+    case "crew_member_inactive":
+      return "personInactive";
+    case "already_has_account":
+      return "alreadyHasAccount";
+    case "crew_member_not_found":
+      return "notFound";
+    default:
+      return "failed";
+  }
+}

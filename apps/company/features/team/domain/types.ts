@@ -44,6 +44,18 @@ export type TeamEvent = { id: string; at: string; by?: string } & (MemberChange 
 /** Momento de un acceso a la app. */
 export type Access = { date: string; time: string };
 
+/**
+ * Acceso de la persona a la app del operario (RF-03). La persona existe siempre en `crew_members`; la cuenta es opcional:
+ * - `none`: sin cuenta ni convite vigente.
+ * - `invited`: convite pendiente (ni aceptado, ni revocado, ni caducado). `channel` es `email` si el panel lo envió y
+ *   `link` si solo se generó el enlace. Fechas aaaa-mm-dd.
+ * - `active`: ya creó su cuenta y está vinculada a la persona.
+ */
+export type MemberAccount =
+  | { status: "none" }
+  | { status: "invited"; email: string; channel: InviteChannel; sentOn: string; expiresOn: string }
+  | { status: "active" };
+
 export type Member = {
   kind: "member";
   id: string;
@@ -51,8 +63,9 @@ export type Member = {
   position: Position;
   /** Teléfono normalizado (+351…); `null` si falta. */
   phone: string | null;
-  /** Solo con cuenta en la app; las personas sin cuenta (MVP) no tienen. */
+  /** Email del convite pendiente. Con la cuenta ya creada no se lee: el email vive en Supabase Auth. */
   email: string | null;
+  account: MemberAccount;
   active: boolean;
   /** Presente solo en operarios inactivos. */
   inactive?: { reason: InactiveReason; since: string; by: string };

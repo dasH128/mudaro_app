@@ -8,7 +8,9 @@ import {
   type Admin,
   type CrewData,
   type InactiveReason,
+  type InviteChange,
   type Member,
+  type MemberAccount,
   type MemberChange,
   type Position,
   type TeamEvent,
@@ -16,8 +18,8 @@ import {
 } from "../domain/types";
 
 // Única puerta de entrada a los datos del equipo: las páginas importan de aquí.
-// Las personas del equipo son `crew_members` (paso 6.0b): sin cuenta en el MVP, las gestiona el administrador.
-// RLS por company_id y solo administradores (RNF-01).
+// Las personas del equipo son `crew_members` (paso 6.0b): las gestiona el administrador. Pueden tener cuenta en la app del
+// operario (RF-03): `user_id` vinculado, o un convite pendiente en `invitations`. RLS por company_id y solo administradores (RNF-01).
 
 type Options = {
   /** Usuario de la sesión, para marcar "Tu" entre los administradores. */
@@ -33,7 +35,7 @@ type AuditData = {
 };
 
 const CREW_COLUMNS =
-  "id, name, phone, position, active, inactive_reason, inactive_since, inactive_user:company_users!crew_members_inactive_by_fkey(name)";
+  "id, name, phone, position, active, user_id, inactive_reason, inactive_since, inactive_user:company_users!crew_members_inactive_by_fkey(name)";
 
 /** aaaa-mm-dd de Lisboa a partir de un instante. */
 function lisbonDay(instant: string): string {
@@ -45,7 +47,7 @@ const isReason = (value: unknown): value is InactiveReason => INACTIVE_REASONS.s
 const textOrNull = (value: unknown): string | null => (typeof value === "string" && value !== "" ? value : null);
 
 /** Convierte un evento de audit_log en un cambio del histórico. Las acciones desconocidas se ignoran. */
-function changeOf(action: string, data: AuditData): MemberChange | null {
+function changeOf(action: string, data: AuditData): MemberChange | InviteChange | null {
   switch (action) {
     case "crew_member_created":
       return { kind: "added", withoutPhone: data.withoutPhone === true };
@@ -59,6 +61,12 @@ function changeOf(action: string, data: AuditData): MemberChange | null {
       return isReason(data.reason) ? { kind: "deactivated", reason: data.reason } : null;
     case "crew_member_reactivated":
       return { kind: "reactivated" };
+    case "crew_member_linked":
+      return { kind: "accepted", withoutPhone: false };
+    case "crew_invitation_sent":
+      return { kind: "invite-sent", channel: "email" };
+    case "crew_invitation_link_generated":
+      return { kind: "invite-link-copied" };
     default:
       return null;
   }
@@ -68,7 +76,7 @@ function changeOf(action: string, data: AuditData): MemberChange | null {
 export async function getTeamOverview({ userId }: Options): Promise<TeamOverview> {
   const supabase = await createSupabaseServerClient();
 
-  const [crewResult, adminsResult, auditResult] = await Promise.all([
+  const [crewResult, adminsResult, auditResult, invitationsResult] = await Promise.all([
     supabase.from("crew_members").select(CREW_COLUMNS).order("created_at", { ascending: true }),
     supabase.from("company_users").select("id, name").eq("role", "administrator").eq("active", true).order("created_at"),
     supabase
@@ -76,10 +84,33 @@ export async function getTeamOverview({ userId }: Options): Promise<TeamOverview
       .select("id, entity_id, action, occurred_at, data")
       .eq("entity", "crew_member")
       .order("occurred_at", { ascending: false }),
+    // Convites de operarios aún vivos: ni aceptados, ni revocados, ni caducados. Los lee RLS solo a administradores.
+    supabase
+      .from("invitations")
+      .select("crew_member_id, email, sent_at, created_at, expires_at")
+      .not("crew_member_id", "is", null)
+      .is("accepted_at", null)
+      .is("revoked_at", null)
+      .gt("expires_at", new Date().toISOString())
+      .order("created_at", { ascending: false }),
   ]);
 
   if (crewResult.error) throw new Error(`team: no se pudieron leer las personas (${crewResult.error.code})`);
   if (adminsResult.error) throw new Error(`team: no se pudieron leer los administradores (${adminsResult.error.code})`);
+  if (invitationsResult.error) throw new Error(`team: no se pudieron leer los convites (${invitationsResult.error.code})`);
+
+  // Convite vigente por persona (el más reciente: la base solo deja uno vivo por persona)
+  const invitations = new Map<string, Extract<MemberAccount, { status: "invited" }>>();
+  for (const row of invitationsResult.data) {
+    if (!row.crew_member_id || invitations.has(row.crew_member_id)) continue;
+    invitations.set(row.crew_member_id, {
+      status: "invited",
+      email: row.email,
+      channel: row.sent_at ? "email" : "link",
+      sentOn: lisbonDay(row.sent_at ?? row.created_at),
+      expiresOn: lisbonDay(row.expires_at),
+    });
+  }
 
   // Histórico por persona, del más reciente al más antiguo
   const history = new Map<string, TeamEvent[]>();
@@ -91,28 +122,34 @@ export async function getTeamOverview({ userId }: Options): Promise<TeamOverview
     history.set(row.entity_id, [...(history.get(row.entity_id) ?? []), event]);
   }
 
-  const people: Member[] = crewResult.data.map((row) => ({
-    kind: "member",
-    id: row.id,
-    name: row.name,
-    position: row.position,
-    phone: row.phone,
-    // Sin cuenta en la app (MVP): ni email ni accesos
-    email: null,
-    lastAccess: null,
-    active: row.active,
-    inactive:
-      !row.active && row.inactive_reason && row.inactive_since
-        ? { reason: row.inactive_reason, since: row.inactive_since, by: row.inactive_user?.name ?? "" }
-        : undefined,
-    // TODO(paso 6.1): estado en directo, trabajos, semana y números de 30 días salen de las asignaciones.
-    live: { kind: "free" },
-    lastWorkOn: null,
-    jobs: [],
-    weekHours: [0, 0, 0, 0, 0, 0, 0],
-    stats30d: { jobs: 0, hours: 0, incidents: 0 },
-    history: history.get(row.id) ?? [],
-  }));
+  const people: Member[] = crewResult.data.map((row) => {
+    const invitation = invitations.get(row.id);
+    const account: MemberAccount = row.user_id ? { status: "active" } : (invitation ?? { status: "none" });
+    return {
+      kind: "member",
+      id: row.id,
+      name: row.name,
+      position: row.position,
+      phone: row.phone,
+      // Solo el del convite pendiente: con la cuenta creada el email vive en Auth y el panel no lo lee
+      email: account.status === "invited" ? account.email : null,
+      account,
+      // TODO(app del operario): el último acceso saldrá de Auth cuando exista la app
+      lastAccess: null,
+      active: row.active,
+      inactive:
+        !row.active && row.inactive_reason && row.inactive_since
+          ? { reason: row.inactive_reason, since: row.inactive_since, by: row.inactive_user?.name ?? "" }
+          : undefined,
+      // TODO(paso 6.1): estado en directo, trabajos, semana y números de 30 días salen de las asignaciones.
+      live: { kind: "free" },
+      lastWorkOn: null,
+      jobs: [],
+      weekHours: [0, 0, 0, 0, 0, 0, 0],
+      stats30d: { jobs: 0, hours: 0, incidents: 0 },
+      history: history.get(row.id) ?? [],
+    };
+  });
 
   const admins: Admin[] = adminsResult.data.map((row) => ({
     id: row.id,
@@ -174,4 +211,28 @@ export async function setCrewMemberActive(id: string, active: boolean, reason: I
     p_reason: reason as InactiveReason,
   });
   return editResult(error);
+}
+
+export type InviteCrewResult = { ok: true; link: string | null } | { ok: false; code: string };
+
+/** Código de error que devuelve la Edge Function en el cuerpo de la respuesta. */
+async function functionErrorCode(error: unknown): Promise<string> {
+  const response = (error as { context?: Response }).context;
+  const body = (await response?.json().catch(() => null)) as { code?: string } | null;
+  return body?.code ?? "unknown";
+}
+
+/**
+ * Invita a la persona a la app del operario (RF-03) con la Edge Function `invite-crew-member`, con la sesión del
+ * administrador (nunca la clave de servicio). `email` envía el convite; `link` devuelve el enlace para copiarlo, que no
+ * se guarda en ningún sitio.
+ */
+export async function inviteCrewMember(crewId: string, email: string, mode: "email" | "link"): Promise<InviteCrewResult> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.functions.invoke<{ invitationId: string; link?: string }>("invite-crew-member", {
+    body: { crewMemberId: crewId, email, mode },
+  });
+  if (error) return { ok: false, code: await functionErrorCode(error) };
+  if (!data) return { ok: false, code: "unknown" };
+  return { ok: true, link: data.link ?? null };
 }

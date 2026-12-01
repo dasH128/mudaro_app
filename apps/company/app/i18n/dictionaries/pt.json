@@ -1885,6 +1885,35 @@
           "reasons": {
             "left": "Saiu da empresa",
             "other": "Outro motivo"
+          },
+          "accountNote": "Se a pessoa já tem conta na app, deixa de poder entrar."
+        },
+        "app": {
+          "title": "Acesso à app",
+          "intro": "Convida a pessoa para usar a app do operário. Recebe um link para definir a palavra-passe e entrar.",
+          "hasAccount": "Já tem conta na app.",
+          "pendingEmail": "Convite enviado para {email} a {sent}. Expira {expires}.",
+          "pendingLink": "Convite por link para {email}, criado a {sent}. Expira {expires}.",
+          "email": "Email da pessoa",
+          "emailPlaceholder": "nome@exemplo.pt",
+          "sendEmail": "Enviar por email",
+          "resendEmail": "Reenviar por email",
+          "generateLink": "Gerar link",
+          "regenerateLink": "Gerar link novo",
+          "pending": "A enviar…",
+          "sent": "Convite enviado para {email}.",
+          "linkTitle": "Link de convite",
+          "copy": "Copiar link",
+          "copied": "Copiado",
+          "linkNote": "Este link só aparece agora. Envia-o apenas a esta pessoa, por exemplo por WhatsApp. Gerar outro invalida este.",
+          "errors": {
+            "emailInvalid": "Indica um email válido.",
+            "emailInUse": "Este email já tem conta na Mudaro. Usa outro email.",
+            "emailPendingElsewhere": "Este email já tem um convite pendente. Usa outro email.",
+            "personInactive": "Ativa a pessoa antes de a convidar.",
+            "alreadyHasAccount": "Esta pessoa já tem conta na app.",
+            "notFound": "Esta pessoa já não está na tua equipa. Recarrega a página.",
+            "failed": "Não foi possível enviar o convite. Tenta outra vez."
           }
         }
       },

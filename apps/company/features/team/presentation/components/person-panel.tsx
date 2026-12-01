@@ -6,12 +6,13 @@ import { PanelEscape } from "@/app/components/panel-escape";
 import { setCrewActiveAction } from "../../application/actions/crew";
 import type { Locale } from "@/app/i18n/config";
 import { interpolate, pluralize } from "@/app/i18n/interpolate";
-import { formatDayMonthShort, formatInteger, formatPhone, formatWeekdayDay } from "@/app/lib/format";
+import { formatDayMonth, formatDayMonthShort, formatInteger, formatPhone, formatWeekdayDay } from "@/app/lib/format";
 import { addDays } from "@/features/fleet/domain/fleet";
 import { stateOf } from "../../domain/team";
 import { INACTIVE_REASONS, type Invite, type Member, type Person } from "../../domain/types";
 import { describeEvent, describeInviteTimes, describeRole, describeStatus, positionLabel, type TeamText } from "../team-text";
 import { CrewDataForm } from "./crew-data-form";
+import { InviteCrewForm } from "./invite-crew-form";
 import { PersonAvatar, StatusPill, focusRing } from "./team-parts";
 
 type Props = {
@@ -80,6 +81,57 @@ function InviteSection({ t, invite, today }: { t: TeamText; invite: Invite; toda
       >
         {p.cancel}
       </button>
+    </section>
+  );
+}
+
+/**
+ * Acceso a la app del operario (RF-03): sin cuenta invita, con convite pendiente lo recuerda y deja reenviarlo, y con la
+ * cuenta ya creada solo lo indica. Una persona inactiva no se invita: se activa antes.
+ */
+function AppAccessSection({ lang, t, member }: { lang: Locale; t: TeamText; member: Member }) {
+  const p = t.panel.app;
+  const { account } = member;
+
+  let note: string;
+  if (account.status === "active") {
+    note = p.hasAccount;
+  } else if (account.status === "invited") {
+    note = interpolate(account.channel === "email" ? p.pendingEmail : p.pendingLink, {
+      email: account.email,
+      sent: formatDayMonth(account.sentOn),
+      expires: formatDayMonth(account.expiresOn),
+    });
+  } else {
+    note = p.intro;
+  }
+
+  return (
+    <section
+      aria-labelledby="person-app"
+      className={`flex flex-col gap-3 rounded-[20px] p-4.5 ${account.status === "invited" ? "bg-info-surface" : "bg-surface-soft"}`}
+    >
+      <div className="flex flex-col gap-1">
+        <h3 id="person-app" className={heading}>
+          {p.title}
+        </h3>
+        <span className="flex items-center gap-1.5 text-[13px]">
+          {account.status === "active" ? <Icon name="check" size={14} strokeWidth={2.6} className="flex-none" /> : null}
+          {note}
+        </span>
+      </div>
+      {account.status === "active" ? null : (
+        // La clave solo cambia con la persona: si dependiera del convite, al crearlo (sin cuenta → convite pendiente)
+        // el formulario se montaría de nuevo y perdería el enlace recién generado
+        <InviteCrewForm
+          key={member.id}
+          lang={lang}
+          crewId={member.id}
+          defaultEmail={account.status === "invited" ? account.email : ""}
+          invited={account.status === "invited"}
+          t={p}
+        />
+      )}
     </section>
   );
 }
@@ -282,7 +334,10 @@ export function PersonPanel({ lang, t, person, today, position, total, previousH
                   deactivateLabel: interpolate(p.deactivate, { name: member.name }),
                   activateLabel: interpolate(p.activate, { name: member.name }),
                   title: p.deactivation.title,
-                  note: p.deactivation.note,
+                  note:
+                    member.account.status === "none"
+                      ? p.deactivation.note
+                      : `${p.deactivation.note} ${p.deactivation.accountNote}`,
                   confirm: p.deactivation.confirm,
                   cancel: p.deactivation.cancel,
                   formErrors: p.data.formErrors,
@@ -300,6 +355,7 @@ export function PersonPanel({ lang, t, person, today, position, total, previousH
         </div>
 
         {person.kind === "invite" ? <InviteSection t={t} invite={person} today={today} /> : null}
+        {member && member.active ? <AppAccessSection lang={lang} t={t} member={member} /> : null}
         {member ? <MemberSections lang={lang} t={t} member={member} today={today} /> : null}
 
         <section aria-labelledby="person-history" className="flex flex-col gap-2.5">

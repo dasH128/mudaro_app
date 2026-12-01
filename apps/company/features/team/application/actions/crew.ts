@@ -5,8 +5,17 @@ import { redirect } from "next/navigation";
 
 import { ROUTES, localePath } from "@/app/lib/routes";
 import { requireCompanySession } from "@/features/auth/application/require-session";
-import { createCrewMember, setCrewMemberActive, updateCrewMember } from "../../infrastructure/team.repo";
-import { parseCrew, parseCrewActive, readCrewId, type CrewActiveState, type CrewFormState } from "../schemas/crew";
+import { createCrewMember, inviteCrewMember, setCrewMemberActive, updateCrewMember } from "../../infrastructure/team.repo";
+import {
+  inviteErrorOf,
+  parseCrew,
+  parseCrewActive,
+  parseInvite,
+  readCrewId,
+  type CrewActiveState,
+  type CrewFormState,
+  type InviteState,
+} from "../schemas/crew";
 
 // Personas del equipo (paso 6.0b). Cada acción comprueba sesión y rol en servidor (solo administradores),
 // valida con zod y llama al repo; las funciones de la base de datos vuelven a comprobar el rol.
@@ -49,4 +58,26 @@ export async function setCrewActiveAction(_previous: CrewActiveState, formData: 
 
   revalidatePath(localePath(parsed.lang, ROUTES.team.list));
   return { status: "idle" };
+}
+
+/**
+ * Invita a la persona a la app del operario (RF-03): por email o generando un enlace para copiar. La Edge Function
+ * `invite-crew-member` valida otra vez sesión y rol, y la base de datos las reglas (persona activa y sin cuenta, email libre).
+ */
+export async function inviteCrewAction(_previous: InviteState, formData: FormData): Promise<InviteState> {
+  await requireCompanySession(formData.get("lang"));
+  const parsed = parseInvite(formData);
+  if (!parsed.ok) return { status: "error", code: parsed.code };
+
+  const invited = await inviteCrewMember(parsed.crewId, parsed.email, parsed.mode);
+  if (!invited.ok) {
+    const code = inviteErrorOf(invited.code);
+    if (code === "failed") console.error(`team: no se pudo invitar a la persona (${invited.code})`);
+    return { status: "error", code };
+  }
+
+  // La ficha pasa a "convite pendente" y el histórico recoge el envío
+  revalidatePath(localePath(parsed.lang, ROUTES.team.list));
+  if (parsed.mode === "link") return invited.link ? { status: "link", link: invited.link } : { status: "error", code: "failed" };
+  return { status: "sent", email: parsed.email };
 }

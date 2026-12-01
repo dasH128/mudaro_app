@@ -1885,6 +1885,35 @@
           "reasons": {
             "left": "Left the company",
             "other": "Other reason"
+          },
+          "accountNote": "If the person already has an app account, they can no longer sign in."
+        },
+        "app": {
+          "title": "App access",
+          "intro": "Invite the person to use the operator app. They get a link to set a password and sign in.",
+          "hasAccount": "Already has an app account.",
+          "pendingEmail": "Invitation sent to {email} on {sent}. Expires {expires}.",
+          "pendingLink": "Link invitation for {email}, created on {sent}. Expires {expires}.",
+          "email": "Person's email",
+          "emailPlaceholder": "name@example.pt",
+          "sendEmail": "Send by email",
+          "resendEmail": "Resend by email",
+          "generateLink": "Generate link",
+          "regenerateLink": "Generate new link",
+          "pending": "Sending…",
+          "sent": "Invitation sent to {email}.",
+          "linkTitle": "Invitation link",
+          "copy": "Copy link",
+          "copied": "Copied",
+          "linkNote": "This link is only shown now. Send it only to this person, for example on WhatsApp. Generating another one invalidates this one.",
+          "errors": {
+            "emailInvalid": "Enter a valid email.",
+            "emailInUse": "This email already has a Mudaro account. Use another email.",
+            "emailPendingElsewhere": "This email already has a pending invitation. Use another email.",
+            "personInactive": "Activate the person before inviting them.",
+            "alreadyHasAccount": "This person already has an app account.",
+            "notFound": "This person is no longer on your team. Reload the page.",
+            "failed": "The invitation could not be sent. Try again."
           }
         }
       },

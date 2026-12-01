@@ -1885,6 +1885,35 @@
           "reasons": {
             "left": "Ya no trabaja en la empresa",
             "other": "Otro motivo"
+          },
+          "accountNote": "Si la persona ya tiene cuenta en la app, deja de poder entrar."
+        },
+        "app": {
+          "title": "Acceso a la app",
+          "intro": "Invita a la persona a usar la app del operario. Recibe un enlace para definir la contraseña y entrar.",
+          "hasAccount": "Ya tiene cuenta en la app.",
+          "pendingEmail": "Invitación enviada a {email} el {sent}. Caduca {expires}.",
+          "pendingLink": "Invitación por enlace para {email}, creada el {sent}. Caduca {expires}.",
+          "email": "Email de la persona",
+          "emailPlaceholder": "nombre@ejemplo.pt",
+          "sendEmail": "Enviar por email",
+          "resendEmail": "Reenviar por email",
+          "generateLink": "Generar enlace",
+          "regenerateLink": "Generar enlace nuevo",
+          "pending": "Enviando…",
+          "sent": "Invitación enviada a {email}.",
+          "linkTitle": "Enlace de invitación",
+          "copy": "Copiar enlace",
+          "copied": "Copiado",
+          "linkNote": "Este enlace solo aparece ahora. Envíalo solo a esta persona, por ejemplo por WhatsApp. Generar otro invalida este.",
+          "errors": {
+            "emailInvalid": "Indica un email válido.",
+            "emailInUse": "Este email ya tiene cuenta en Mudaro. Usa otro email.",
+            "emailPendingElsewhere": "Este email ya tiene una invitación pendiente. Usa otro email.",
+            "personInactive": "Activa a la persona antes de invitarla.",
+            "alreadyHasAccount": "Esta persona ya tiene cuenta en la app.",
+            "notFound": "Esta persona ya no está en tu equipo. Recarga la página.",
+            "failed": "No se pudo enviar la invitación. Inténtalo de nuevo."
           }
         }
       },
