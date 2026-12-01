@@ -1,0 +1,11 @@
+-- Elimina invitations.token_hash, que ya no se usa.
+--
+-- La primera versión de 20261025100200 creaba la columna (sha256 de un token propio, RNF-02) y 20261025100600 la hacía
+-- nullable. El 01/11/2026 el diseño pasó a los enlaces de invitación de Supabase Auth y las dos migraciones se editaron
+-- para quitarla, pero la base remota ya las tenía aplicadas con la columna. Resultado: la columna existía solo en la base,
+-- a null en todas las filas y sin ninguna función ni política que la use (el `token_hash` de la URL del enlace es el
+-- token de Auth, otra cosa). Esta migración deja la base igual que el repositorio.
+--
+-- Al borrar la columna se elimina también su restricción única (invitations_token_hash_key).
+-- if exists: en una base creada desde cero con las migraciones actuales la columna no existe.
+alter table public.invitations drop column if exists token_hash;
