@@ -2035,6 +2035,81 @@ export type Database = {
           },
         ]
       }
+      vehicle_documents: {
+        Row: {
+          company_id: string
+          created_at: string
+          created_by: string | null
+          expires_on: string | null
+          file_path: string | null
+          id: string
+          name: string | null
+          notes: string | null
+          type: Database["public"]["Enums"]["vehicle_document_type"]
+          updated_at: string
+          updated_by: string | null
+          vehicle_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          expires_on?: string | null
+          file_path?: string | null
+          id?: string
+          name?: string | null
+          notes?: string | null
+          type: Database["public"]["Enums"]["vehicle_document_type"]
+          updated_at?: string
+          updated_by?: string | null
+          vehicle_id: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          expires_on?: string | null
+          file_path?: string | null
+          id?: string
+          name?: string | null
+          notes?: string | null
+          type?: Database["public"]["Enums"]["vehicle_document_type"]
+          updated_at?: string
+          updated_by?: string | null
+          vehicle_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vehicle_documents_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vehicle_documents_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "company_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vehicle_documents_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "company_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vehicle_documents_vehicle_id_company_id_fkey"
+            columns: ["vehicle_id", "company_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["id", "company_id"]
+          },
+        ]
+      }
       vehicles: {
         Row: {
           active: boolean
@@ -2263,6 +2338,10 @@ export type Database = {
         Args: { p_id: string; p_kind: string }
         Returns: string[]
       }
+      delete_vehicle_document: {
+        Args: { p_document_id: string }
+        Returns: string
+      }
       f_unaccent: { Args: { "": string }; Returns: string }
       insert_default_tariff: {
         Args: { p_company_id: string }
@@ -2487,6 +2566,22 @@ export type Database = {
         Returns: string
       }
       save_tariff: { Args: { p_tariff: Json }; Returns: number }
+      save_vehicle_document: {
+        Args: {
+          p_document_id: string
+          p_expires_on: string
+          p_file_path: string
+          p_name: string
+          p_notes: string
+          p_remove_file: boolean
+          p_type: Database["public"]["Enums"]["vehicle_document_type"]
+          p_vehicle_id: string
+        }
+        Returns: {
+          document_id: string
+          replaced_file_path: string
+        }[]
+      }
       search_catalog_items: {
         Args: { lang?: Database["public"]["Enums"]["app_locale"]; q: string }
         Returns: {
@@ -2625,6 +2720,13 @@ export type Database = {
         | "won"
         | "lost"
         | "cancelled"
+      vehicle_document_type:
+        | "inspection"
+        | "insurance"
+        | "tachograph"
+        | "transport_license"
+        | "service"
+        | "other"
       vehicle_inactive_reason: "workshop" | "other"
       vehicle_type:
         | "small-van"
@@ -2813,6 +2915,14 @@ export const Constants = {
         "won",
         "lost",
         "cancelled",
+      ],
+      vehicle_document_type: [
+        "inspection",
+        "insurance",
+        "tachograph",
+        "transport_license",
+        "service",
+        "other",
       ],
       vehicle_inactive_reason: ["workshop", "other"],
       vehicle_type: [
