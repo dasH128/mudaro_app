@@ -70,11 +70,13 @@ La Agenda muestra el mes actual y los meses futuros, sin retroceder a un mes ant
 
 | ID | Prueba | Criterio de aceptación | Quién | Estado |
 | --- | --- | --- | --- | --- |
-| E1 | Mes actual | La Agenda muestra hoy y los días futuros con sus puntos; los días anteriores no tienen puntos ni tarjetas | Persona | Pendiente |
-| E2 | Navegación | No se puede retroceder a un mes anterior; sí avanzar y volver hasta el mes actual | Persona | Pendiente |
-| E3 | Tarjeta | Cada tarjeta muestra hora, duración, cliente, ruta, vehículo, iniciales del equipo y estado reales | Persona | Pendiente |
+| E1 | Mes actual | La Agenda muestra hoy y los días futuros con sus puntos; los días anteriores no tienen puntos ni tarjetas | Persona | OK (12/12/2026) |
+| E2 | Navegación | No se puede retroceder a un mes anterior; sí avanzar y volver hasta el mes actual | Persona | OK (12/12/2026) |
+| E3 | Tarjeta | Cada tarjeta muestra hora, duración, cliente, ruta, vehículo, iniciales del equipo y estado reales | Persona | OK (12/12/2026) |
 
 ## Registro de fallos
 
 | Fecha | Caso | Qué pasó | Corrección |
 | --- | --- | --- | --- |
+
+**Prueba manual (12/12/2026).** App compilada en el simulador iPhone 16e con cuenta de operario real: la Agenda de diciembre muestra 1 trabajo programado el día 20 con su punto en el calendario, tarjeta con hora, duración, cliente, ruta, vehículo, iniciales y estado reales; los días anteriores a hoy se ven atenuados sin puntos y la flecha de mes anterior está deshabilitada.
