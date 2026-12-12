@@ -2250,6 +2250,10 @@ export type Database = {
         Returns: string
       }
       current_company_id: { Args: Record<PropertyKey, never>; Returns: string }
+      current_crew_member_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       default_job_end: {
         Args: { p_quote_id: string; p_start: string }
         Returns: string
@@ -2313,6 +2317,83 @@ export type Database = {
       }
       lock_owned_order: { Args: { p_order_id: string }; Returns: undefined }
       open_inventory_draft: { Args: { p_order_id: string }; Returns: string }
+      operator_assigned_jobs: {
+        Args: { p_company_id: string; p_crew_member_id: string }
+        Returns: {
+          all_addresses: string
+          client_name: string
+          destination: string
+          incident_count: number
+          job_id: string
+          number: number
+          origin: string
+          scheduled_end: string
+          scheduled_start: string
+          status: Database["public"]["Enums"]["job_status"]
+          team_names: string[]
+          vehicle_names: string[]
+        }[]
+      }
+      operator_done_jobs: {
+        Args: { p_company_id: string; p_crew_member_id: string }
+        Returns: {
+          all_addresses: string
+          client_name: string
+          destination: string
+          incident_count: number
+          job_id: string
+          number: number
+          origin: string
+          scheduled_start: string
+          status: Database["public"]["Enums"]["job_status"]
+        }[]
+      }
+      operator_history: {
+        Args: {
+          p_before_id?: string
+          p_before_start?: string
+          p_from?: string
+          p_limit?: number
+        }
+        Returns: {
+          client_name: string
+          destination: string
+          id: string
+          incident_count: number
+          number: number
+          origin: string
+          scheduled_start: string
+          status: Database["public"]["Enums"]["job_status"]
+        }[]
+      }
+      operator_history_job: { Args: { p_job_id: string }; Returns: Json }
+      operator_history_search: {
+        Args: { p_limit?: number; p_query: string }
+        Returns: {
+          client_name: string
+          destination: string
+          id: string
+          incident_count: number
+          number: number
+          origin: string
+          scheduled_start: string
+          status: Database["public"]["Enums"]["job_status"]
+        }[]
+      }
+      operator_schedule: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          client_name: string
+          destination: string
+          id: string
+          origin: string
+          scheduled_end: string
+          scheduled_start: string
+          status: Database["public"]["Enums"]["job_status"]
+          team_names: string[]
+          vehicle_names: string[]
+        }[]
+      }
       quote_totals: {
         Args: { p_quote_id: string; p_selected: string[] }
         Returns: {
