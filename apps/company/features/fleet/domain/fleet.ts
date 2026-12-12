@@ -1,3 +1,4 @@
+import { needsAttention } from "./documents";
 import type { FleetMetrics, Vehicle, VehicleJob } from "./types";
 
 // Reglas de la lista de frota: estado, filtros, orden y avisos. Lógica pura, sin React ni Next.
@@ -133,6 +134,8 @@ export type FleetAlerts = {
   idle: { vehicle: Vehicle; days: number } | null;
   /** Vehículos activos sin coste por km. */
   missingCost: { count: number; first: Vehicle } | null;
+  /** Documentos de vehículos activos caducados o que caducan en 30 días (RF-71); `first` es el vehículo del más urgente. */
+  documents: { count: number; first: Vehicle } | null;
 };
 
 export function fleetAlerts(vehicles: readonly Vehicle[], metrics: FleetMetrics, today: string): FleetAlerts {
@@ -141,10 +144,16 @@ export function fleetAlerts(vehicles: readonly Vehicle[], metrics: FleetMetrics,
     .map((vehicle) => ({ vehicle, days: daysSinceLastUse(vehicle, today) ?? 0 }))
     .sort((a, b) => b.days - a.days)[0];
   const missing = vehicles.filter((v) => v.active && v.costMissing);
+  // Los inactivos no salen a la calle: sus plazos no generan aviso aquí, solo en su ficha.
+  const urgent = vehicles
+    .filter((v) => v.active)
+    .flatMap((vehicle) => vehicle.documents.filter((d) => needsAttention(d, today)).map((d) => ({ vehicle, expiresOn: d.expiresOn ?? "" })))
+    .sort((a, b) => a.expiresOn.localeCompare(b.expiresOn));
   return {
     extraTripQuotes: metrics.extraTripQuotes,
     idle: idle ?? null,
     missingCost: missing[0] ? { count: missing.length, first: missing[0] } : null,
+    documents: urgent[0] ? { count: urgent.length, first: urgent[0].vehicle } : null,
   };
 }
 

@@ -19,6 +19,7 @@ import { setVehicleActiveAction } from "../../application/actions/edit-vehicle";
 import { VEHICLE_TYPES, type VehicleType } from "../../domain/new-vehicle";
 import { StatusPill, VehicleTile, focusRing } from "./fleet-parts";
 import { VehicleDataForm } from "./vehicle-data-form";
+import { VehicleDocuments } from "./vehicle-documents";
 
 type Props = {
   lang: Locale;
@@ -31,8 +32,10 @@ type Props = {
   previousHref: string;
   nextHref: string;
   closeHref: string;
-  /** El coste por km solo lo ve el administrador (RNF-03). */
+  /** El coste por km solo lo ve el administrador (RNF-03). También los documentos (RF-70). */
   showCost: boolean;
+  /** Enlaces firmados de los ficheros de los documentos, por id del documento. */
+  documentUrls: Record<string, string>;
 };
 
 /** Horas de un día completo en la barra del gráfico semanal. */
@@ -44,7 +47,7 @@ const statBox = "flex flex-col gap-0.5 rounded-[14px] bg-surface-head p-3";
 const statValue = "font-display text-[22px] font-bold";
 const heading = "text-base font-bold";
 
-/** Panel lateral del vehículo (P7): estado, semana, trabajos, presupuestos, datos, uso y histórico. */
+/** Panel lateral del vehículo (P7): estado, semana, trabajos, presupuestos, datos, documentos, uso y histórico. */
 export function VehiclePanel({
   lang,
   t,
@@ -56,6 +59,7 @@ export function VehiclePanel({
   nextHref,
   closeHref,
   showCost,
+  documentUrls,
 }: Props) {
   const p = t.panel;
   const status = describeStatus(vehicle, t);
@@ -258,6 +262,18 @@ export function VehiclePanel({
               errors: t.new.errors,
               types: Object.fromEntries(VEHICLE_TYPES.map((type) => [type, t.new.types[type].label])) as Record<VehicleType, string>,
             }}
+          />
+        ) : null}
+
+        {showCost ? (
+          <VehicleDocuments
+            key={`documents-${vehicle.id}`}
+            lang={lang}
+            vehicleId={vehicle.id}
+            documents={vehicle.documents}
+            fileUrls={documentUrls}
+            today={today}
+            t={{ documents: p.documents, types: t.documentTypes }}
           />
         ) : null}
 

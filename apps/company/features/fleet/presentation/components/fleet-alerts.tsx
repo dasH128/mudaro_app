@@ -55,11 +55,12 @@ function AlertCard({ icon, title, text, href, action, tone }: CardProps) {
   );
 }
 
-/** Tres avisos de la frota, solo los que aplican. */
+/** Avisos de la frota, solo los que aplican. */
 export function FleetAlertsSection({ lang, t, alerts, showCost }: Props) {
-  const { extraTripQuotes, idle, missingCost } = alerts;
+  const { extraTripQuotes, idle, missingCost, documents } = alerts;
   const a = t.alerts;
-  if (extraTripQuotes === 0 && !idle && !(showCost && missingCost)) return null;
+  // Los documentos, como el coste, solo los ve el administrador.
+  if (extraTripQuotes === 0 && !idle && !(showCost && (missingCost || documents))) return null;
 
   return (
     <section aria-label={a.label} className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-3">
@@ -91,6 +92,16 @@ export function FleetAlertsSection({ lang, t, alerts, showCost }: Props) {
           text={a.cost.text}
           href={fleetHref(lang, { vehicle: missingCost.first.id })}
           action={a.cost.action}
+        />
+      ) : null}
+      {showCost && documents ? (
+        <AlertCard
+          icon="alert"
+          tone="warn"
+          title={pluralize(lang, documents.count, a.documents.title)}
+          text={a.documents.text}
+          href={`${fleetHref(lang, { vehicle: documents.first.id })}#vehicle-documents`}
+          action={a.documents.action}
         />
       ) : null}
     </section>

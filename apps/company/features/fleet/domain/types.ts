@@ -1,5 +1,6 @@
 // Entidades de la frota (RF-05). Importes en céntimos y fechas ISO (aaaa-mm-dd), nunca texto formateado.
 
+import type { VehicleDocument, VehicleDocumentType } from "./documents";
 import type { VehicleType } from "./new-vehicle";
 
 export type VehicleKind = "truck" | "van";
@@ -33,7 +34,18 @@ export type VehicleChange =
   /** `fromCents` es `null` si el vehículo no tenía coste por km. */
   | { kind: "cost-changed"; fromCents: number | null; toCents: number }
   | { kind: "deactivated"; reason: InactiveReason }
-  | { kind: "reactivated" };
+  | { kind: "reactivated" }
+  /** Documentos (RF-70). `name` solo en `other`. Fechas aaaa-mm-dd; `null`: sin caducidad. */
+  | { kind: "document-added"; documentType: VehicleDocumentType; name: string | null; expiresOn: string | null }
+  | {
+      kind: "document-updated";
+      documentType: VehicleDocumentType;
+      name: string | null;
+      fromExpiresOn: string | null;
+      toExpiresOn: string | null;
+      fileChanged: boolean;
+    }
+  | { kind: "document-deleted"; documentType: VehicleDocumentType; name: string | null };
 
 /** Una entrada del histórico: qué cambió, cuándo (aaaa-mm-dd) y quién. `id` es único (sirve de clave en la lista). */
 export type VehicleEvent = { id: string; at: string; by: string } & VehicleChange;
@@ -68,6 +80,8 @@ export type Vehicle = {
   usage: { jobs: number; km: number; hours: number };
   /** Del más reciente al más antiguo. */
   history: VehicleEvent[];
+  /** Documentos y plazos (RF-70). Solo los lee el administrador; para el resto, vacío. */
+  documents: VehicleDocument[];
 };
 
 /** Datos que se editan desde el panel del vehículo (RF-05). La matrícula y el nombre no se editan. */

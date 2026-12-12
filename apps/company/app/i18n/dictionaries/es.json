@@ -1326,6 +1326,14 @@
           },
           "text": "Sin él, el coste y el margen de los presupuestos salen mal.",
           "action": "Completar datos"
+        },
+        "documents": {
+          "title": {
+            "one": "{count} documento caducado o a punto de caducar",
+            "other": "{count} documentos caducados o a punto de caducar"
+          },
+          "text": "Hay plazos de la flota que ya terminaron o terminan en los próximos 30 días.",
+          "action": "Ver documentos"
         }
       },
       "toolbar": {
@@ -1444,7 +1452,12 @@
           "typeChanged": "Tipo: {from} → {to}",
           "capacityChanged": "Capacidad: {from} → {to} m³",
           "costSet": "Coste por km definido: {to}",
-          "reactivated": "Reactivado"
+          "reactivated": "Reactivado",
+          "documentAdded": "Documento añadido: {document}",
+          "documentRenewed": "{document}: validez {from} → {to}",
+          "documentFile": "{document}: archivo actualizado",
+          "documentEdited": "{document} actualizado",
+          "documentDeleted": "Documento eliminado: {document}"
         },
         "deactivation": {
           "title": "¿Por qué queda inactivo?",
@@ -1455,6 +1468,63 @@
             "workshop": "En el taller",
             "other": "Otro motivo"
           }
+        },
+        "documents": {
+          "title": "Documentos y plazos",
+          "empty": "Aún no hay documentos. Añade la IPO, el seguro y otros plazos y te avisamos 30 días antes de que caduquen.",
+          "add": "Añadir documento",
+          "type": "Tipo",
+          "name": "Nombre del documento",
+          "namePlaceholder": "Ej.: Carta verde",
+          "expiresOn": "Válido hasta",
+          "expiresHint": "Opcional. Avisamos 30 días antes.",
+          "notes": "Notas",
+          "file": "Archivo",
+          "fileHint": "PDF, JPEG o PNG, hasta 5 MB.",
+          "replaceFile": "Sustituir archivo",
+          "removeFile": "Quitar el archivo actual",
+          "openFile": "Ver archivo",
+          "noExpiry": "Sin caducidad",
+          "validUntil": "Válido hasta {date}",
+          "state": {
+            "expired": {
+              "one": "Caducó hace {count} día",
+              "other": "Caducó hace {count} días"
+            },
+            "expiring": {
+              "one": "Caduca en {count} día",
+              "other": "Caduca en {count} días"
+            },
+            "expiringToday": "Caduca hoy",
+            "valid": "Al día"
+          },
+          "save": "Guardar",
+          "saving": "Guardando…",
+          "cancel": "Cancelar",
+          "edit": "Editar",
+          "delete": "Eliminar",
+          "confirmDelete": "¿Eliminar este documento?",
+          "yesDelete": "Sí, eliminar",
+          "no": "No",
+          "deleting": "Eliminando…",
+          "privacy": "Solo los administradores ven los documentos.",
+          "errors": {
+            "nameRequired": "Escribe el nombre del documento.",
+            "nameTooLong": "El nombre debe tener hasta 60 caracteres.",
+            "dateInvalid": "Escribe la fecha como dd/mm/aaaa.",
+            "notesTooLong": "Las notas deben tener hasta 500 caracteres.",
+            "fileType": "El archivo debe ser PDF, JPEG o PNG.",
+            "fileTooBig": "El archivo pasa de 5 MB.",
+            "duplicate": "Este vehículo ya tiene un documento de este tipo. Edita el que existe.",
+            "notFound": "Este documento ya no existe. Actualiza la página.",
+            "upload": "No se pudo subir el archivo. Inténtalo otra vez.",
+            "failed": "No se pudo guardar. Inténtalo otra vez."
+          },
+          "chooseFile": "Elegir archivo",
+          "dropHint": "Haz clic aquí o arrastra el archivo a esta caja.",
+          "replaceHint": "El archivo nuevo sustituye al actual cuando guardes.",
+          "changeFile": "Cambiar",
+          "clearFile": "Quitar"
         }
       },
       "empty": {
@@ -1505,7 +1575,8 @@
           "maintenance": "Mantenimiento",
           "soon": "Pronto",
           "done": "Completada",
-          "todo": "Por completar"
+          "todo": "Por completar",
+          "afterSave": "En la ficha"
         },
         "type": {
           "title": "¿Qué tipo de vehículo es?",
@@ -1566,7 +1637,8 @@
           "title": "Más sobre el vehículo",
           "documents": {
             "title": "Documentos y plazos",
-            "text": "Inspección (ITV), seguro y revisiones, con aviso antes de que caduquen."
+            "text": "Añade la IPO, el seguro y otros plazos en la ficha del vehículo. Avisamos 30 días antes de que caduquen.",
+            "badge": "Después de guardar"
           },
           "photos": {
             "title": "Fotos",
@@ -1615,6 +1687,14 @@
           "invalid": "Valor no válido."
         },
         "draftSaved": "Borrador guardado automáticamente"
+      },
+      "documentTypes": {
+        "inspection": "Inspección (IPO)",
+        "insurance": "Seguro",
+        "tachograph": "Tacógrafo",
+        "transport_license": "Licencia de transporte",
+        "service": "Revisión",
+        "other": "Otro"
       }
     },
     "team": {

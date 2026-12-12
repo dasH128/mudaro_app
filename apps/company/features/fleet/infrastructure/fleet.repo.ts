@@ -2,6 +2,7 @@ import "server-only";
 
 import { createSupabaseServerClient } from "@mudaro/supabase/server";
 
+import { isVehicleDocumentType, type VehicleDocument } from "../domain/documents";
 import { isVehicleType, kindOf, type NewVehicle, type VehicleType } from "../domain/new-vehicle";
 import {
   INACTIVE_REASONS,
@@ -17,7 +18,10 @@ import {
 // RLS por company_id (RNF-01); el coste por km vive en vehicle_costs, que solo lee el administrador (RNF-03).
 
 type Options = {
-  /** Solo el administrador ve el coste por km (RNF-03). Con `false` ni se consulta. */
+  /**
+   * Solo el administrador ve el coste por km (RNF-03) y los documentos del vehículo (RF-70). Con `false` no se
+   * consultan, y la RLS tampoco se los devolvería.
+   */
   includeCost: boolean;
 };
 
@@ -43,6 +47,12 @@ type AuditData = {
   fromCents?: number | null;
   toCents?: number | null;
   reason?: unknown;
+  documentType?: unknown;
+  name?: string | null;
+  expiresOn?: string | null;
+  fromExpiresOn?: string | null;
+  toExpiresOn?: string | null;
+  fileChanged?: boolean;
 };
 
 const asNumber = (value: unknown): number | null => (value === null || value === undefined || value === "" ? null : Number(value));
@@ -66,6 +76,24 @@ function changeOf(action: string, data: AuditData, includeCost: boolean): Vehicl
       return INACTIVE_REASONS.some((r) => r === data.reason) ? { kind: "deactivated", reason: data.reason as InactiveReason } : null;
     case "vehicle_reactivated":
       return { kind: "reactivated" };
+    // Documentos (RF-70): como el coste, solo los ve el administrador.
+    case "vehicle_document_added":
+    case "vehicle_document_updated":
+    case "vehicle_document_deleted": {
+      const documentType = String(data.documentType);
+      if (!includeCost || !isVehicleDocumentType(documentType)) return null;
+      const name = data.name ?? null;
+      if (action === "vehicle_document_added") return { kind: "document-added", documentType, name, expiresOn: data.expiresOn ?? null };
+      if (action === "vehicle_document_deleted") return { kind: "document-deleted", documentType, name };
+      return {
+        kind: "document-updated",
+        documentType,
+        name,
+        fromExpiresOn: data.fromExpiresOn ?? null,
+        toExpiresOn: data.toExpiresOn ?? null,
+        fileChanged: data.fileChanged === true,
+      };
+    }
     default:
       return null;
   }
@@ -75,7 +103,7 @@ function changeOf(action: string, data: AuditData, includeCost: boolean): Vehicl
 export async function getFleetOverview({ includeCost }: Options): Promise<FleetOverview> {
   const supabase = await createSupabaseServerClient();
 
-  const [vehiclesResult, costsResult, auditResult] = await Promise.all([
+  const [vehiclesResult, costsResult, auditResult, documentsResult] = await Promise.all([
     supabase.from("vehicles").select(VEHICLE_COLUMNS).order("created_at", { ascending: true }),
     // Con includeCost a false la consulta ni se hace: el importe no sale de esta capa.
     includeCost ? supabase.from("vehicle_costs").select("vehicle_id, cost_per_km_cents") : Promise.resolve(null),
@@ -84,11 +112,29 @@ export async function getFleetOverview({ includeCost }: Options): Promise<FleetO
       .select("id, entity_id, action, occurred_at, data")
       .eq("entity", "vehicle")
       .order("occurred_at", { ascending: false }),
+    includeCost
+      ? supabase.from("vehicle_documents").select("id, vehicle_id, type, name, expires_on, notes, file_path")
+      : Promise.resolve(null),
   ]);
 
   if (vehiclesResult.error) throw new Error(`fleet: no se pudieron leer los vehículos (${vehiclesResult.error.code})`);
+  if (documentsResult?.error) throw new Error(`fleet: no se pudieron leer los documentos (${documentsResult.error.code})`);
 
   const costs = new Map((costsResult?.data ?? []).map((row) => [row.vehicle_id, row.cost_per_km_cents]));
+
+  // Documentos por vehículo. La ruta del fichero no sale de esta capa: solo si existe.
+  const documents = new Map<string, VehicleDocument[]>();
+  for (const row of documentsResult?.data ?? []) {
+    const document: VehicleDocument = {
+      id: row.id,
+      type: row.type,
+      name: row.name,
+      expiresOn: row.expires_on,
+      notes: row.notes,
+      hasFile: row.file_path !== null,
+    };
+    documents.set(row.vehicle_id, [...(documents.get(row.vehicle_id) ?? []), document]);
+  }
 
   // Histórico por vehículo, del más reciente al más antiguo. Las acciones que no conoce este módulo se ignoran.
   const history = new Map<string, VehicleEvent[]>();
@@ -125,6 +171,7 @@ export async function getFleetOverview({ includeCost }: Options): Promise<FleetO
       quotes30d: { total: 0, accepted: 0 },
       usage: { jobs: 0, km: 0, hours: 0 },
       history: history.get(row.id) ?? [],
+      documents: documents.get(row.id) ?? [],
     };
   });
 

@@ -1326,6 +1326,14 @@
           },
           "text": "Without it, the cost and margin of quotes are wrong.",
           "action": "Complete details"
+        },
+        "documents": {
+          "title": {
+            "one": "{count} document expired or expiring",
+            "other": "{count} documents expired or expiring"
+          },
+          "text": "Some fleet deadlines have passed or end in the next 30 days.",
+          "action": "See documents"
         }
       },
       "toolbar": {
@@ -1444,7 +1452,12 @@
           "typeChanged": "Type: {from} → {to}",
           "capacityChanged": "Capacity: {from} → {to} m³",
           "costSet": "Cost per km set: {to}",
-          "reactivated": "Reactivated"
+          "reactivated": "Reactivated",
+          "documentAdded": "Document added: {document}",
+          "documentRenewed": "{document}: valid {from} → {to}",
+          "documentFile": "{document}: file updated",
+          "documentEdited": "{document} updated",
+          "documentDeleted": "Document deleted: {document}"
         },
         "deactivation": {
           "title": "Why is it going inactive?",
@@ -1455,6 +1468,63 @@
             "workshop": "In the workshop",
             "other": "Other reason"
           }
+        },
+        "documents": {
+          "title": "Documents and deadlines",
+          "empty": "No documents yet. Add the inspection, insurance and other deadlines and we will warn you 30 days before they expire.",
+          "add": "Add document",
+          "type": "Type",
+          "name": "Document name",
+          "namePlaceholder": "E.g. Green card",
+          "expiresOn": "Valid until",
+          "expiresHint": "Optional. We warn you 30 days before.",
+          "notes": "Notes",
+          "file": "File",
+          "fileHint": "PDF, JPEG or PNG, up to 5 MB.",
+          "replaceFile": "Replace file",
+          "removeFile": "Remove the current file",
+          "openFile": "View file",
+          "noExpiry": "No expiry",
+          "validUntil": "Valid until {date}",
+          "state": {
+            "expired": {
+              "one": "Expired {count} day ago",
+              "other": "Expired {count} days ago"
+            },
+            "expiring": {
+              "one": "Expires in {count} day",
+              "other": "Expires in {count} days"
+            },
+            "expiringToday": "Expires today",
+            "valid": "Up to date"
+          },
+          "save": "Save",
+          "saving": "Saving…",
+          "cancel": "Cancel",
+          "edit": "Edit",
+          "delete": "Delete",
+          "confirmDelete": "Delete this document?",
+          "yesDelete": "Yes, delete",
+          "no": "No",
+          "deleting": "Deleting…",
+          "privacy": "Only administrators see the documents.",
+          "errors": {
+            "nameRequired": "Enter the document name.",
+            "nameTooLong": "The name must be 60 characters or fewer.",
+            "dateInvalid": "Enter the date as dd/mm/yyyy.",
+            "notesTooLong": "Notes must be 500 characters or fewer.",
+            "fileType": "The file must be PDF, JPEG or PNG.",
+            "fileTooBig": "The file is larger than 5 MB.",
+            "duplicate": "This vehicle already has a document of this type. Edit the existing one.",
+            "notFound": "This document no longer exists. Refresh the page.",
+            "upload": "The file could not be uploaded. Try again.",
+            "failed": "Could not save. Try again."
+          },
+          "chooseFile": "Choose file",
+          "dropHint": "Click here or drag the file into this box.",
+          "replaceHint": "The new file replaces the current one when you save.",
+          "changeFile": "Change",
+          "clearFile": "Remove"
         }
       },
       "empty": {
@@ -1505,7 +1575,8 @@
           "maintenance": "Maintenance",
           "soon": "Soon",
           "done": "Completed",
-          "todo": "To complete"
+          "todo": "To complete",
+          "afterSave": "On the vehicle"
         },
         "type": {
           "title": "What type of vehicle is it?",
@@ -1566,7 +1637,8 @@
           "title": "More about the vehicle",
           "documents": {
             "title": "Documents and deadlines",
-            "text": "Inspection, insurance and services, with a reminder before they expire."
+            "text": "Add the inspection, insurance and other deadlines on the vehicle page. We warn you 30 days before they expire.",
+            "badge": "After saving"
           },
           "photos": {
             "title": "Photos",
@@ -1615,6 +1687,14 @@
           "invalid": "Invalid value."
         },
         "draftSaved": "Draft saved automatically"
+      },
+      "documentTypes": {
+        "inspection": "Inspection (IPO)",
+        "insurance": "Insurance",
+        "tachograph": "Tachograph",
+        "transport_license": "Transport licence",
+        "service": "Service",
+        "other": "Other"
       }
     },
     "team": {
