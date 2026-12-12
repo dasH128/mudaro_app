@@ -2386,6 +2386,7 @@ export type Database = {
           client_name: string
           destination: string
           id: string
+          number: number
           origin: string
           scheduled_end: string
           scheduled_start: string

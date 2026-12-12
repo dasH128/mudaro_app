@@ -53,7 +53,7 @@ La Agenda muestra el mes actual y los meses futuros, sin retroceder a un mes ant
 
 | ID | Prueba | Criterio de aceptación | Quién | Estado |
 | --- | --- | --- | --- | --- |
-| C1 | Campos mínimos | Cada fila trae solo `id`, `client_name`, `origin`, `destination`, `scheduled_start`, `scheduled_end`, `status`, `team_names` y `vehicle_names` | Local | OK (11/12/2026) |
+| C1 | Campos mínimos | Cada fila trae solo `id`, `number`, `client_name`, `origin`, `destination`, `scheduled_start`, `scheduled_end`, `status`, `team_names` y `vehicle_names` | Local | OK (11/12/2026) |
 | C2 | Origen y destino | Son la primera y la última dirección del pedido por `sort_order`, de la versión del inventario del orçamento | Local | OK (11/12/2026) |
 | C3 | Equipo y vehículos | `team_names` incluye a todo el equipo asignado, jefe primero; `vehicle_names` usa el nombre del vehículo o su matrícula | Local | OK (11/12/2026) |
 | C4 | Sin precios | Ninguna columna contiene importes ni ids que lleven a ellos: no hay `quote_id`, `price`, `cost` ni `cents` | Local | OK (11/12/2026) |
@@ -80,3 +80,5 @@ La Agenda muestra el mes actual y los meses futuros, sin retroceder a un mes ant
 | --- | --- | --- | --- |
 
 **Prueba manual (12/12/2026).** App compilada en el simulador iPhone 16e con cuenta de operario real: la Agenda de diciembre muestra 1 trabajo programado el día 20 con su punto en el calendario, tarjeta con hora, duración, cliente, ruta, vehículo, iniciales y estado reales; los días anteriores a hoy se ven atenuados sin puntos y la flecha de mes anterior está deshabilitada.
+
+**Número de orden (12/12/2026).** Migración `20261212140000_operator_schedule_number.sql`: `operator_schedule` añade `number` (el MD-XXXX del Historial) para que la tarjeta de Hoy, que ahora es la misma que la del Historial, lo muestre. Sin cambios de lógica ni permisos.
