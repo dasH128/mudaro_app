@@ -61,7 +61,8 @@ export default async function FleetPage({ searchParams }: PageProps<"/[lang]/fle
   // "Parado há 23 dias", los trabajos de hoy y el gráfico de la semana dependen de hoy
   await connection();
   const today = todayLisbon();
-  const { vehicles, metrics } = await getFleetOverview({ includeCost: canSeeCost });
+  // Las fotos del vehículo abierto se firman todas (tira del panel); del resto, solo la principal
+  const { vehicles, metrics } = await getFleetOverview({ includeCost: canSeeCost, signPhotosOf: first(params.vehicle) });
 
   // Primer uso: la empresa aún no tiene ningún vehículo (ni activo ni inactivo)
   if (vehicles.length === 0) return <FleetEmpty lang={locale} t={t} />;

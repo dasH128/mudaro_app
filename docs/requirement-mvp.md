@@ -98,6 +98,8 @@ Prioridad:
 | RF-70 | Documentos del vehículo: tipo (IPO, seguro, tacógrafo, licencia de transporte, revisión u "Outro" con nombre), caducidad opcional, notas y fichero opcional (PDF, JPEG o PNG) | P1 | El administrador añade, edita y elimina documentos desde la ficha del vehículo. Un documento vigente por tipo, salvo "Outro". Cada cambio queda en el historial (RNF-08). El operario no los ve. Detalle en `docs/plan-vehicle-documents.md` |
 | RF-71 | Aviso de documentos del vehículo que caducan | P1 | Frota y la ficha del vehículo muestran los documentos caducados y los que caducan en los próximos 30 días. Es un aviso: el vehículo sigue disponible |
 | RF-72 | Aviso en la agenda por documentos caducados | P2 | Al asignar un vehículo a un trabajo cuya fecha cae después de la caducidad de su IPO o su seguro, la pantalla lo avisa |
+| RF-73 | Foto principal del vehículo | P2 | El administrador sube, cambia o quita la foto desde la página de edición del vehículo. Sustituye al icono en la lista, las tarjetas y el panel de Frota. Sin foto se ve el icono. Detalle en `docs/plan-vehicle-photos.md` |
+| RF-74 | Fotos del estado del vehículo | P2 | El administrador añade fotos con fecha (por defecto, hoy) y una nota opcional, y elimina las que suba por error. Se ven en la ficha, de la más reciente a la más antigua. Solo las ve el administrador. Cada alta y baja queda en el historial (RNF-08) |
 | RF-09 | Ajustar volumen o peso de un objeto del catálogo solo para la empresa | P1 | El ajuste se usa en los cálculos de esa empresa y no afecta a las demás |
 
 ### M3 · Catálogo de objetos

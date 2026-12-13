@@ -2,7 +2,13 @@ import { Icon } from "@/app/components/app-icon";
 import { VEHICLE_TYPES, kindOf, type VehicleType } from "../../domain/new-vehicle";
 import type { NewVehicleText } from "../new-vehicle-text";
 
-type Props = { t: NewVehicleText; value: VehicleType; onChange: (type: VehicleType) => void };
+type Props = {
+  t: NewVehicleText;
+  value: VehicleType;
+  onChange: (type: VehicleType) => void;
+  /** Texto bajo el título; por defecto, el del alta (que sugiere valores al elegir). */
+  subtitle?: string;
+};
 
 /** Icono de cada tipo: camión, furgón o "+" para "Outro". */
 export function TypeIcon({ type, size = 22 }: { type: VehicleType; size?: number }) {
@@ -11,13 +17,13 @@ export function TypeIcon({ type, size = 22 }: { type: VehicleType; size?: number
 }
 
 /** Paso 1: tipo de vehículo. Radios nativos con aspecto de tarjeta. */
-export function VehicleTypeSection({ t, value, onChange }: Props) {
+export function VehicleTypeSection({ t, value, onChange, subtitle }: Props) {
   return (
     <fieldset id="section-type" className="flex min-w-0 scroll-mt-6 flex-col gap-3.5 rounded-[22px] border border-line bg-surface p-6">
       <legend className="sr-only">{t.type.legend}</legend>
       <div className="flex flex-col gap-1">
         <h2 className="font-display text-[22px] font-extrabold">{t.type.title}</h2>
-        <span className="text-sm text-muted">{t.type.subtitle}</span>
+        <span className="text-sm text-muted">{subtitle ?? t.type.subtitle}</span>
       </div>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2.5">
         {VEHICLE_TYPES.map((type) => {

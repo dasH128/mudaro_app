@@ -2110,6 +2110,62 @@ export type Database = {
           },
         ]
       }
+      vehicle_photos: {
+        Row: {
+          company_id: string
+          created_at: string
+          created_by: string | null
+          file_path: string
+          id: string
+          note: string | null
+          taken_on: string
+          vehicle_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          file_path: string
+          id?: string
+          note?: string | null
+          taken_on?: string
+          vehicle_id: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          file_path?: string
+          id?: string
+          note?: string | null
+          taken_on?: string
+          vehicle_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vehicle_photos_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vehicle_photos_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "company_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vehicle_photos_vehicle_id_company_id_fkey"
+            columns: ["vehicle_id", "company_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["id", "company_id"]
+          },
+        ]
+      }
       vehicles: {
         Row: {
           active: boolean
@@ -2122,6 +2178,7 @@ export type Database = {
             | Database["public"]["Enums"]["vehicle_inactive_reason"]
             | null
           inactive_since: string | null
+          main_photo_id: string | null
           max_load_kg: number | null
           name: string | null
           plate: string
@@ -2140,6 +2197,7 @@ export type Database = {
             | Database["public"]["Enums"]["vehicle_inactive_reason"]
             | null
           inactive_since?: string | null
+          main_photo_id?: string | null
           max_load_kg?: number | null
           name?: string | null
           plate: string
@@ -2157,6 +2215,7 @@ export type Database = {
             | Database["public"]["Enums"]["vehicle_inactive_reason"]
             | null
           inactive_since?: string | null
+          main_photo_id?: string | null
           max_load_kg?: number | null
           name?: string | null
           plate?: string
@@ -2177,6 +2236,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "company_users"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vehicles_main_photo_fkey"
+            columns: ["id", "main_photo_id"]
+            isOneToOne: false
+            referencedRelation: "vehicle_photos"
+            referencedColumns: ["vehicle_id", "id"]
           },
         ]
       }
@@ -2206,6 +2272,16 @@ export type Database = {
           p_kind: Database["public"]["Enums"]["shipment_event_kind"]
         }
         Returns: undefined
+      }
+      add_vehicle_photos: {
+        Args: {
+          p_file_paths: string[]
+          p_main: boolean
+          p_note: string
+          p_taken_on: string
+          p_vehicle_id: string
+        }
+        Returns: string[]
       }
       can_read_order: { Args: { p_order_id: string }; Returns: boolean }
       cancel_job: {
@@ -2342,6 +2418,7 @@ export type Database = {
         Args: { p_document_id: string }
         Returns: string
       }
+      delete_vehicle_photo: { Args: { p_photo_id: string }; Returns: string }
       f_unaccent: { Args: { "": string }; Returns: string }
       insert_default_tariff: {
         Args: { p_company_id: string }
@@ -2636,6 +2713,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_vehicle_main_photo: {
+        Args: { p_photo_id: string; p_vehicle_id: string }
+        Returns: undefined
+      }
       share_order_link: { Args: { p_order_id: string }; Returns: string }
       submit_inventory: { Args: { p_order_id: string }; Returns: number }
       update_crew_member: {
@@ -2644,6 +2725,19 @@ export type Database = {
           p_name: string
           p_phone: string
           p_position: Database["public"]["Enums"]["crew_position"]
+        }
+        Returns: undefined
+      }
+      update_vehicle: {
+        Args: {
+          p_active: boolean
+          p_capacity_m3: number
+          p_cost_per_km_cents: number
+          p_max_load_kg: number
+          p_name: string
+          p_reason: Database["public"]["Enums"]["vehicle_inactive_reason"]
+          p_type: Database["public"]["Enums"]["vehicle_type"]
+          p_vehicle_id: string
         }
         Returns: undefined
       }

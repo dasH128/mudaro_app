@@ -24,6 +24,8 @@ type CardProps = {
   href: string;
   action: string;
   tone: "ink" | "soft" | "warn";
+  /** Los avisos que abren el panel no mueven la lista; los que llevan a otra página bajan a su sección. */
+  scroll?: boolean;
 };
 
 const TONES = {
@@ -37,7 +39,7 @@ const TONES = {
   },
 } as const;
 
-function AlertCard({ icon, title, text, href, action, tone }: CardProps) {
+function AlertCard({ icon, title, text, href, action, tone, scroll = false }: CardProps) {
   const look = TONES[tone];
   return (
     <article className={`flex gap-3.5 rounded-[20px] border px-4.5 py-4 ${look.card}`}>
@@ -47,7 +49,7 @@ function AlertCard({ icon, title, text, href, action, tone }: CardProps) {
       <span className={`flex flex-col gap-1 text-sm leading-snug ${tone === "warn" ? look.text : ""}`}>
         <strong>{title}</strong>
         <span className={look.text}>{text}</span>
-        <Link href={href} scroll={false} className={`text-[13px] font-bold underline ${look.link} ${focusRing}`}>
+        <Link href={href} scroll={scroll} className={`text-[13px] font-bold underline ${look.link} ${focusRing}`}>
           {action}
         </Link>
       </span>
@@ -90,8 +92,9 @@ export function FleetAlertsSection({ lang, t, alerts, showCost }: Props) {
           tone="warn"
           title={pluralize(lang, missingCost.count, a.cost.title)}
           text={a.cost.text}
-          href={fleetHref(lang, { vehicle: missingCost.first.id })}
+          href={`${localePath(lang, ROUTES.fleet.edit(missingCost.first.id))}#section-capacity`}
           action={a.cost.action}
+          scroll
         />
       ) : null}
       {showCost && documents ? (
@@ -100,8 +103,9 @@ export function FleetAlertsSection({ lang, t, alerts, showCost }: Props) {
           tone="warn"
           title={pluralize(lang, documents.count, a.documents.title)}
           text={a.documents.text}
-          href={`${fleetHref(lang, { vehicle: documents.first.id })}#vehicle-documents`}
+          href={`${localePath(lang, ROUTES.fleet.edit(documents.first.id))}#section-documents`}
           action={a.documents.action}
+          scroll
         />
       ) : null}
     </section>

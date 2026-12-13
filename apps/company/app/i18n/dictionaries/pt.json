@@ -23,7 +23,8 @@
     "quoteEditorTitle": "Orçamento · Mudaro",
     "teamNewTitle": "Nova pessoa · Mudaro",
     "jobTitle": "Trabalho · Mudaro",
-    "jobPrintTitle": "Ata · Mudaro"
+    "jobPrintTitle": "Ata · Mudaro",
+    "fleetEditTitle": "Editar veículo"
   },
   "auth": {
     "noAccess": {
@@ -1428,13 +1429,11 @@
           "type": "Tipo",
           "costMissing": "Sem custo por km, o custo e a margem dos orçamentos ficam errados.",
           "privacy": "O custo por km só é visível para administradores. As alterações não mudam orçamentos já enviados.",
-          "saveOnBlur": "Guarda ao sair do campo",
-          "saving": "A guardar…",
-          "saved": "Guardado",
           "formErrors": {
             "notFound": "Este veículo já não existe na tua frota. Recarrega a página.",
             "failed": "Não foi possível guardar. Tenta outra vez."
-          }
+          },
+          "edit": "Editar dados"
         },
         "usage": {
           "title": "Uso em {month}",
@@ -1457,7 +1456,16 @@
           "documentRenewed": "{document}: validade {from} → {to}",
           "documentFile": "{document}: ficheiro atualizado",
           "documentEdited": "{document} atualizado",
-          "documentDeleted": "Documento eliminado: {document}"
+          "documentDeleted": "Documento eliminado: {document}",
+          "renamed": "Nome: {from} → {to}",
+          "noName": "sem nome",
+          "photoAdded": "Foto adicionada",
+          "photosAdded": "{count} fotos adicionadas",
+          "mainPhotoAdded": "Foto principal adicionada",
+          "mainPhotoChanged": "Foto principal alterada",
+          "mainPhotoRemoved": "Foto principal removida",
+          "photoDeleted": "Foto eliminada",
+          "mainPhotoDeleted": "Foto principal eliminada"
         },
         "deactivation": {
           "title": "Porque fica inativo?",
@@ -1524,7 +1532,18 @@
           "dropHint": "Clica aqui ou arrasta o ficheiro para esta caixa.",
           "replaceHint": "O ficheiro novo substitui o atual quando guardares.",
           "changeFile": "Trocar",
-          "clearFile": "Tirar"
+          "clearFile": "Tirar",
+          "subtitle": "Um documento por tipo, e os \"Outro\" que precisares. Avisamos 30 dias antes de cada prazo.",
+          "noFile": "Sem ficheiro",
+          "renew": "Renovar",
+          "manage": "Gerir documentos"
+        },
+        "editVehicle": "Editar veículo",
+        "photos": {
+          "title": "Fotos",
+          "manage": "Gerir fotos",
+          "empty": "Ainda sem fotos.",
+          "more": "+{count}"
         }
       },
       "empty": {
@@ -1642,7 +1661,8 @@
           },
           "photos": {
             "title": "Fotos",
-            "text": "Para a equipa reconhecer o veículo e registar o estado."
+            "text": "Para a equipa reconhecer o veículo e registar o estado.",
+            "badge": "Depois de guardar"
           },
           "maintenance": {
             "title": "Manutenção e gastos",
@@ -1695,6 +1715,107 @@
         "transport_license": "Licença de transporte",
         "service": "Revisão",
         "other": "Outro"
+      },
+      "edit": {
+        "title": "Editar veículo",
+        "breadcrumb": "Editar",
+        "unsaved": {
+          "one": "{count} alteração por guardar",
+          "other": "{count} alterações por guardar"
+        },
+        "noChanges": "Sem alterações por guardar",
+        "plateLocked": "A matrícula não se altera. Se estiver errada, desativa este veículo e adiciona-o de novo.",
+        "capacityNote": "Os orçamentos já enviados mantêm os valores com que foram calculados.",
+        "reason": "Motivo",
+        "aside": {
+          "changes": "Alterações",
+          "none": "Ainda não alteraste nada.",
+          "fields": {
+            "type": "Tipo",
+            "name": "Nome",
+            "capacity": "Capacidade",
+            "maxLoad": "Carga máxima",
+            "cost": "Custo por km",
+            "active": "Disponibilidade"
+          },
+          "active": "Ativo",
+          "inactive": "Inativo",
+          "empty": "vazio",
+          "documents": "Documentos",
+          "documentsOk": "Todos em dia",
+          "documentsNone": "Ainda sem documentos."
+        },
+        "actions": {
+          "back": "Voltar à frota",
+          "discard": "Descartar alterações",
+          "save": "Guardar alterações",
+          "saving": "A guardar…"
+        },
+        "saved": "Alterações guardadas",
+        "nameHint": "Como a equipa lhe chama. Sem nome, a frota mostra a matrícula.",
+        "availabilityOn": "Entra nos orçamentos e na agenda.",
+        "availabilityOff": "Não entra em orçamentos nem na agenda até o ativares.",
+        "documentsAttention": {
+          "one": "{count} documento precisa de atenção",
+          "other": "{count} documentos precisam de atenção"
+        },
+        "typeSubtitle": "Muda-o se o veículo ficou mal classificado. A capacidade e os custos não mudam sozinhos.",
+        "photos": {
+          "title": "Fotos",
+          "subtitle": "A foto principal ajuda a equipa a reconhecer o veículo. As outras registam o estado, com data.",
+          "main": "Foto principal",
+          "mainHint": "Aparece na lista da frota e no painel do veículo.",
+          "noMain": "Sem foto principal, a frota mostra o ícone.",
+          "choose": "Escolher foto",
+          "change": "Trocar foto",
+          "remove": "Remover",
+          "removing": "A remover…",
+          "condition": "Estado do veículo",
+          "conditionHint": "Só os administradores veem estas fotos.",
+          "add": "Adicionar fotos",
+          "dropHint": "Clica aqui ou arrasta as fotos para esta caixa. JPEG, PNG ou WebP, até 10 de uma vez.",
+          "empty": "Ainda sem fotos do estado.",
+          "takenOn": "Tirada a {date}",
+          "useAsMain": "Usar como principal",
+          "isMain": "Principal",
+          "delete": "Eliminar",
+          "confirmDelete": "Eliminar esta foto?",
+          "yesDelete": "Sim, eliminar",
+          "no": "Não",
+          "deleting": "A eliminar…",
+          "count": {
+            "one": "{count} foto",
+            "other": "{count} fotos"
+          },
+          "selected": {
+            "one": "{count} foto escolhida",
+            "other": "{count} fotos escolhidas"
+          },
+          "date": "Tirada a",
+          "dateHint": "Se ficar vazio, conta hoje.",
+          "note": "Nota",
+          "notePlaceholder": "Ex.: risco na porta traseira",
+          "asMain": "Usar a primeira como foto principal",
+          "save": "Guardar fotos",
+          "saving": "A guardar…",
+          "preparing": "A preparar as fotos…",
+          "cancel": "Cancelar",
+          "photoAlt": "Foto do estado de {date}",
+          "mainAlt": "Foto principal de {name}",
+          "errors": {
+            "noPhotos": "Escolhe pelo menos uma foto.",
+            "tooMany": "Só podes juntar 10 fotos de uma vez.",
+            "fileType": "As fotos têm de ser JPEG, PNG ou WebP.",
+            "fileTooBig": "Uma das fotos tem mais de 5 MB.",
+            "tooBig": "As fotos ocupam demasiado para um envio. Junta menos de cada vez.",
+            "dateInvalid": "Escreve a data como dd/mm/aaaa.",
+            "dateFuture": "A data não pode ser depois de hoje.",
+            "noteTooLong": "A nota tem de ter até 300 caracteres.",
+            "notFound": "Esta foto ou este veículo já não existe. Atualiza a página.",
+            "upload": "Não foi possível enviar as fotos. Tenta outra vez.",
+            "failed": "Não foi possível guardar. Tenta outra vez."
+          }
+        }
       }
     },
     "team": {

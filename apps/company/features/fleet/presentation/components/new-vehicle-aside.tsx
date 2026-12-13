@@ -13,8 +13,9 @@ import { TypeIcon } from "./vehicle-type-section";
 export type SectionProgress = { type: boolean; identification: boolean; capacity: boolean; availability: boolean };
 
 const SECTIONS = ["type", "identification", "capacity", "availability"] as const;
-// Los documentos se añaden en la ficha, con el vehículo ya creado (RF-70); fotos y mantenimiento aún no existen.
-const SOON = ["photos", "maintenance"] as const;
+// Documentos y fotos se añaden en la ficha, con el vehículo ya creado (RF-70, RF-73, RF-74); el mantenimiento aún no existe.
+const AFTER_SAVE = ["documents", "photos"] as const;
+const SOON = ["maintenance"] as const;
 
 /** Índice de secciones del formulario, con una marca en las ya completas. */
 export function SectionNav({ t, progress }: { t: NewVehicleText; progress: SectionProgress }) {
@@ -39,11 +40,13 @@ export function SectionNav({ t, progress }: { t: NewVehicleText; progress: Secti
           <span className="sr-only">{progress[key] ? n.done : n.todo}</span>
         </a>
       ))}
-      <span className="flex items-center gap-2.5 rounded-xl p-2.5 text-sm text-muted">
-        <span aria-hidden className="box-border size-5.5 flex-none rounded-full border-2 border-dashed border-accent" />
-        <span className="flex-1">{n.documents}</span>
-        <span className="shrink-0 rounded-full bg-status-config-surface px-1.5 py-0.5 text-[10px] font-bold tracking-[0.06em] whitespace-nowrap uppercase">{n.afterSave}</span>
-      </span>
+      {AFTER_SAVE.map((key) => (
+        <span key={key} className="flex items-center gap-2.5 rounded-xl p-2.5 text-sm text-muted">
+          <span aria-hidden className="box-border size-5.5 flex-none rounded-full border-2 border-dashed border-accent" />
+          <span className="flex-1">{n[key]}</span>
+          <span className="shrink-0 rounded-full bg-status-config-surface px-1.5 py-0.5 text-[10px] font-bold tracking-[0.06em] whitespace-nowrap uppercase">{n.afterSave}</span>
+        </span>
+      ))}
       {SOON.map((key) => (
         <span key={key} aria-disabled="true" className="flex items-center gap-2.5 rounded-xl p-2.5 text-sm text-muted">
           <span aria-hidden className="box-border size-5.5 flex-none rounded-full border-2 border-dashed border-status-off-border" />

@@ -1,11 +1,11 @@
 "use client";
 
 import { DateField } from "@mudaro/ui";
-import { startTransition, useActionState, useEffect, useRef, useState, type DragEvent, type FormEvent } from "react";
+import { startTransition, useActionState, useCallback, useEffect, useRef, useState, type DragEvent, type FormEvent } from "react";
 
 import { Icon } from "@/app/components/app-icon";
 import type { Locale } from "@/app/i18n/config";
-import { interpolate, pluralize } from "@/app/i18n/interpolate";
+import { interpolate } from "@/app/i18n/interpolate";
 import { formatCompact, formatDate, formatInteger } from "@/app/lib/format";
 import { deleteVehicleDocumentAction, saveVehicleDocumentAction } from "../../application/actions/vehicle-documents";
 import {
@@ -19,16 +19,15 @@ import {
   availableTypes,
   expiryState,
   sortDocuments,
-  type ExpiryState,
   type VehicleDocument,
   type VehicleDocumentType,
 } from "../../domain/documents";
-import type { FleetText } from "../fleet-text";
+import { DOCUMENT_PILL, nameOf, stateLabel, type DocumentsText } from "../document-text";
 
-// "Documentos e prazos" de la ficha del vehículo (RF-70, RF-71). Solo la ve el administrador. Los formularios se
+// "Documentos e prazos" de la página de edición del vehículo (RF-70, RF-71). Solo la ve el administrador. Los formularios se
 // envían sin el restablecimiento automático de React 19: tras un error, lo escrito sigue en pantalla.
 
-type Text = { documents: FleetText["panel"]["documents"]; types: FleetText["documentTypes"] };
+type Text = DocumentsText;
 
 type Props = {
   lang: Locale;
@@ -48,30 +47,6 @@ const label = "flex flex-col gap-1 text-[13px] font-bold";
 const primary = `inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-foreground px-4.5 text-sm font-bold text-background disabled:cursor-wait disabled:opacity-70 ${focusRing}`;
 const secondary = `inline-flex h-10 cursor-pointer items-center rounded-full border border-field-border bg-surface px-4 text-sm font-bold text-foreground ${focusRing}`;
 const linkButton = `cursor-pointer text-[13px] font-bold underline ${focusRing}`;
-
-const PILL: Record<ExpiryState["kind"], string> = {
-  expired: "bg-danger-surface text-danger-foreground",
-  expiring: "bg-warn-surface text-warn-foreground",
-  valid: "bg-success-surface text-success-foreground",
-  none: "bg-surface-head text-muted",
-};
-
-const nameOf = (document: Pick<VehicleDocument, "type" | "name">, t: Text) =>
-  document.type === "other" && document.name ? document.name : t.types[document.type];
-
-function stateLabel(state: ExpiryState, lang: Locale, t: Text): string {
-  const s = t.documents.state;
-  switch (state.kind) {
-    case "expired":
-      return pluralize(lang, state.days, s.expired);
-    case "expiring":
-      return state.days === 0 ? s.expiringToday : pluralize(lang, state.days, s.expiring);
-    case "valid":
-      return s.valid;
-    case "none":
-      return t.documents.noExpiry;
-  }
-}
 
 /** Tipo o tamaño no válidos. El servidor lo vuelve a comprobar. */
 function fileProblem(file: File | null): "fileType" | "fileTooBig" | null {
@@ -359,76 +334,88 @@ function DeleteDocument({ lang, documentId, t }: { lang: Locale; documentId: str
   );
 }
 
+/**
+ * "Documentos e prazos" de la página de edición del vehículo: lista ancha con estado, "Renovar" en los caducados o
+ * a punto de caducar, ver ficheiro, editar y eliminar. El panel lateral solo los muestra (vehicle-panel).
+ */
 export function VehicleDocuments({ lang, vehicleId, documents, fileUrls, today, t }: Props) {
   // "new", el id del documento que se edita o null
   const [open, setOpen] = useState<string | null>(null);
-  const close = () => setOpen(null);
+  const close = useCallback(() => setOpen(null), []);
   const d = t.documents;
   const sorted = sortDocuments(documents);
 
-  // El aviso de Frota enlaza a #vehicle-documents. El panel tiene su propio scroll y la navegación no lo mueve,
-  // así que la sección baja hasta sí misma al abrirse con ese ancla.
-  useEffect(() => {
-    if (window.location.hash === "#vehicle-documents") {
-      document.getElementById("vehicle-documents")?.scrollIntoView({ block: "start" });
-    }
-  }, []);
-
   return (
-    <section id="vehicle-documents" aria-labelledby="vehicle-documents-title" className="flex scroll-mt-20 flex-col gap-2.5">
-      <div className="flex items-baseline justify-between gap-2">
-        <h3 id="vehicle-documents-title" className="text-base font-bold">
-          {d.title}
-        </h3>
+    <section
+      id="section-documents"
+      aria-labelledby="documents-title"
+      className="flex min-w-0 scroll-mt-6 flex-col gap-4 rounded-[22px] border border-line bg-surface p-6"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <h2 id="documents-title" className="font-display text-[22px] font-extrabold">
+            {d.title}
+          </h2>
+          <span className="text-sm text-muted">{d.subtitle}</span>
+        </div>
         {open !== "new" ? (
-          <button type="button" onClick={() => setOpen("new")} className={`${linkButton} inline-flex items-center gap-1`}>
-            <Icon name="plus" size={14} strokeWidth={2.4} />
+          <button type="button" onClick={() => setOpen("new")} className={`${secondary} gap-2`}>
+            <Icon name="plus" size={16} strokeWidth={2.4} />
             {d.add}
           </button>
         ) : null}
       </div>
 
-      {open === "new" ? (
-        <DocumentForm lang={lang} vehicleId={vehicleId} types={availableTypes(documents)} t={t} onDone={close} />
-      ) : null}
+      {open === "new" ? <DocumentForm lang={lang} vehicleId={vehicleId} types={availableTypes(documents)} t={t} onDone={close} /> : null}
 
-      {sorted.length === 0 && open !== "new" ? (
-        <p className="rounded-[14px] bg-surface-soft p-3.5 text-sm text-muted">{d.empty}</p>
-      ) : null}
+      {sorted.length === 0 && open !== "new" ? <p className="rounded-[14px] bg-surface-soft p-3.5 text-sm text-muted">{d.empty}</p> : null}
 
       {sorted.length > 0 ? (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col">
           {sorted.map((document) => {
             if (open === document.id) {
               return (
-                <li key={document.id}>
+                <li key={document.id} className="py-2">
                   <DocumentForm lang={lang} vehicleId={vehicleId} document={document} types={[document.type]} t={t} onDone={close} />
                 </li>
               );
             }
             const state = expiryState(document.expiresOn, today);
+            const late = state.kind === "expired" || state.kind === "expiring";
             const url = fileUrls[document.id];
             return (
-              <li key={document.id} className="flex flex-col gap-1.5 rounded-[14px] border border-line-soft p-3">
-                <span className="flex flex-wrap items-center justify-between gap-2">
-                  <strong className="text-sm">{nameOf(document, t)}</strong>
-                  <span className={`inline-flex h-6.5 items-center rounded-full px-2.5 text-xs font-bold whitespace-nowrap ${PILL[state.kind]}`}>
-                    {stateLabel(state, lang, t)}
-                  </span>
+              <li key={document.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line-soft py-3.5 last:border-b-0">
+                <span aria-hidden className="grid size-10 flex-none place-items-center rounded-xl bg-surface-head text-foreground">
+                  <Icon name="filePlus" size={18} />
                 </span>
-                {document.expiresOn ? (
-                  <span className="text-[13px] text-muted">{interpolate(d.validUntil, { date: formatDate(document.expiresOn) })}</span>
-                ) : null}
-                {document.notes ? <span className="text-[13px] whitespace-pre-line text-muted">{document.notes}</span> : null}
-                <span className="flex flex-wrap items-start gap-x-4 gap-y-1">
+                <span className="flex min-w-48 flex-1 flex-col gap-0.5">
+                  <strong className="text-[15px]">{nameOf(document, t)}</strong>
+                  <span className="text-[13px] text-muted">
+                    {document.expiresOn ? interpolate(d.validUntil, { date: formatDate(document.expiresOn) }) : d.noExpiry}
+                    {" · "}
+                    {document.hasFile ? d.file : d.noFile}
+                  </span>
+                  {document.notes ? <span className="text-[13px] whitespace-pre-line text-muted">{document.notes}</span> : null}
+                </span>
+                <span className={`inline-flex h-6.5 items-center rounded-full px-2.5 text-xs font-bold whitespace-nowrap ${DOCUMENT_PILL[state.kind]}`}>
+                  {stateLabel(state, lang, t)}
+                </span>
+                <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                  {late ? (
+                    <button type="button" onClick={() => setOpen(document.id)} className={`${primary} h-8.5 px-3.5 text-[13px]`}>
+                      {d.renew}
+                    </button>
+                  ) : null}
                   {url ? (
                     <a href={url} target="_blank" rel="noopener noreferrer" className={linkButton}>
                       {d.openFile}
                     </a>
                   ) : null}
-                  <button type="button" onClick={() => setOpen(document.id)} className={linkButton}>
-                    {d.edit}
-                  </button>
+                  {!late ? (
+                    <button type="button" onClick={() => setOpen(document.id)} className={linkButton}>
+                      {d.edit}
+                    </button>
+                  ) : null}
                   <DeleteDocument key={document.id} lang={lang} documentId={document.id} t={t} />
                 </span>
               </li>

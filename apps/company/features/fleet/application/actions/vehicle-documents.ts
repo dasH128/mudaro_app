@@ -50,6 +50,8 @@ export async function saveVehicleDocumentAction(_previous: DocumentState, formDa
   if (saved.value.replacedFilePath) await removeVehicleDocumentFiles([saved.value.replacedFilePath]);
 
   revalidatePath(localePath(input.lang, ROUTES.fleet.list));
+  // La gestión vive en la página de edición; el borrado no trae el vehículo, así que se revalidan todas
+  revalidatePath("/[lang]/fleet/[id]/edit", "page");
   return { status: "saved", at: Date.now() };
 }
 
@@ -65,5 +67,7 @@ export async function deleteVehicleDocumentAction(_previous: DocumentState, form
   if (deleted.value) await removeVehicleDocumentFiles([deleted.value]);
 
   revalidatePath(localePath(parsed.data.lang, ROUTES.fleet.list));
+  // La gestión vive en la página de edición; el borrado no trae el vehículo, así que se revalidan todas
+  revalidatePath("/[lang]/fleet/[id]/edit", "page");
   return { status: "saved", at: Date.now() };
 }

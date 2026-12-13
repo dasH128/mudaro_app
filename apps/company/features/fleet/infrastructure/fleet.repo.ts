@@ -10,9 +10,11 @@ import {
   type InactiveReason,
   type Vehicle,
   type VehicleChange,
-  type VehicleData,
+  type VehicleEdit,
   type VehicleEvent,
+  type VehiclePhoto,
 } from "../domain/types";
+import { signVehiclePhotoPaths } from "./vehicle-photos.repo";
 
 // Única puerta de entrada a los datos de la frota: las páginas importan de aquí.
 // RLS por company_id (RNF-01); el coste por km vive en vehicle_costs, que solo lee el administrador (RNF-03).
@@ -23,6 +25,11 @@ type Options = {
    * consultan, y la RLS tampoco se los devolvería.
    */
   includeCost: boolean;
+  /**
+   * Vehículo abierto o en edición: además de las fotos principales, se firman todas las suyas (RF-74). Las de los
+   * demás vehículos no, para no firmar fotos que no se van a ver.
+   */
+  signPhotosOf?: string;
 };
 
 type CreateInput = NewVehicle;
@@ -30,7 +37,7 @@ type CreateInput = NewVehicle;
 export type CreateVehicleResult = { ok: true; vehicleId: string } | { ok: false; error: "plateTaken" };
 
 // Un solo literal: el cliente de Supabase deduce el tipo de las filas del texto del select.
-const VEHICLE_COLUMNS = "id, type, plate, name, capacity_m3, max_load_kg, active, inactive_reason, inactive_since, inactive_user:company_users!vehicles_inactive_by_fkey(name)";
+const VEHICLE_COLUMNS = "id, type, plate, name, capacity_m3, max_load_kg, active, inactive_reason, inactive_since, main_photo_id, inactive_user:company_users!vehicles_inactive_by_fkey(name)";
 
 /** aaaa-mm-dd de Lisboa a partir de un instante. */
 function lisbonDay(instant: string): string {
@@ -53,6 +60,10 @@ type AuditData = {
   fromExpiresOn?: string | null;
   toExpiresOn?: string | null;
   fileChanged?: boolean;
+  count?: number;
+  main?: boolean;
+  removed?: boolean;
+  wasMain?: boolean;
 };
 
 const asNumber = (value: unknown): number | null => (value === null || value === undefined || value === "" ? null : Number(value));
@@ -62,6 +73,8 @@ function changeOf(action: string, data: AuditData, includeCost: boolean): Vehicl
   switch (action) {
     case "vehicle_created":
       return { kind: "added", withoutCost: data.withoutCost === true };
+    case "vehicle_renamed":
+      return { kind: "renamed", from: typeof data.from === "string" ? data.from : null, to: typeof data.to === "string" ? data.to : null };
     case "vehicle_type_changed":
       return isVehicleType(String(data.from)) && isVehicleType(String(data.to))
         ? { kind: "type-changed", from: data.from as VehicleType, to: data.to as VehicleType }
@@ -94,16 +107,23 @@ function changeOf(action: string, data: AuditData, includeCost: boolean): Vehicl
         fileChanged: data.fileChanged === true,
       };
     }
+    // Fotos (RF-73, RF-74): solo las ve el administrador, como los documentos.
+    case "vehicle_photos_added":
+      return includeCost ? { kind: "photos-added", count: asNumber(data.count) ?? 1, main: data.main === true } : null;
+    case "vehicle_main_photo_changed":
+      return includeCost ? { kind: "main-photo-changed", removed: data.removed === true } : null;
+    case "vehicle_photo_deleted":
+      return includeCost ? { kind: "photo-deleted", wasMain: data.wasMain === true } : null;
     default:
       return null;
   }
 }
 
 /** Vehículos de la empresa de la sesión y los indicadores del mes. */
-export async function getFleetOverview({ includeCost }: Options): Promise<FleetOverview> {
+export async function getFleetOverview({ includeCost, signPhotosOf }: Options): Promise<FleetOverview> {
   const supabase = await createSupabaseServerClient();
 
-  const [vehiclesResult, costsResult, auditResult, documentsResult] = await Promise.all([
+  const [vehiclesResult, costsResult, auditResult, documentsResult, photosResult] = await Promise.all([
     supabase.from("vehicles").select(VEHICLE_COLUMNS).order("created_at", { ascending: true }),
     // Con includeCost a false la consulta ni se hace: el importe no sale de esta capa.
     includeCost ? supabase.from("vehicle_costs").select("vehicle_id, cost_per_km_cents") : Promise.resolve(null),
@@ -115,10 +135,19 @@ export async function getFleetOverview({ includeCost }: Options): Promise<FleetO
     includeCost
       ? supabase.from("vehicle_documents").select("id, vehicle_id, type, name, expires_on, notes, file_path")
       : Promise.resolve(null),
+    // Fotos del vehículo: la RLS solo se las devuelve al administrador.
+    includeCost
+      ? supabase
+          .from("vehicle_photos")
+          .select("id, vehicle_id, file_path, taken_on, note")
+          .order("taken_on", { ascending: false })
+          .order("created_at", { ascending: false })
+      : Promise.resolve(null),
   ]);
 
   if (vehiclesResult.error) throw new Error(`fleet: no se pudieron leer los vehículos (${vehiclesResult.error.code})`);
   if (documentsResult?.error) throw new Error(`fleet: no se pudieron leer los documentos (${documentsResult.error.code})`);
+  if (photosResult?.error) throw new Error(`fleet: no se pudieron leer las fotos (${photosResult.error.code})`);
 
   const costs = new Map((costsResult?.data ?? []).map((row) => [row.vehicle_id, row.cost_per_km_cents]));
 
@@ -136,6 +165,17 @@ export async function getFleetOverview({ includeCost }: Options): Promise<FleetO
     documents.set(row.vehicle_id, [...(documents.get(row.vehicle_id) ?? []), document]);
   }
 
+  // Fotos: se firman las principales y, si se pide, todas las de un vehículo. Las rutas no salen de esta capa.
+  const photoRows = photosResult?.data ?? [];
+  const mainIds = new Set(vehiclesResult.data.flatMap((row) => (row.main_photo_id ? [row.main_photo_id] : [])));
+  const toSign = photoRows.filter((row) => mainIds.has(row.id) || row.vehicle_id === signPhotosOf);
+  const signed = await signVehiclePhotoPaths(toSign.map((row) => row.file_path));
+  const photos = new Map<string, VehiclePhoto[]>();
+  for (const row of photoRows) {
+    const photo: VehiclePhoto = { id: row.id, takenOn: row.taken_on, note: row.note, url: signed.get(row.file_path) ?? null };
+    photos.set(row.vehicle_id, [...(photos.get(row.vehicle_id) ?? []), photo]);
+  }
+
   // Histórico por vehículo, del más reciente al más antiguo. Las acciones que no conoce este módulo se ignoran.
   const history = new Map<string, VehicleEvent[]>();
   for (const row of auditResult.data ?? []) {
@@ -150,6 +190,7 @@ export async function getFleetOverview({ includeCost }: Options): Promise<FleetO
     return {
       id: row.id,
       name: row.name ?? row.plate,
+      hasName: row.name !== null,
       type: row.type,
       kind: kindOf(row.type),
       plate: row.plate,
@@ -172,6 +213,9 @@ export async function getFleetOverview({ includeCost }: Options): Promise<FleetO
       usage: { jobs: 0, km: 0, hours: 0 },
       history: history.get(row.id) ?? [],
       documents: documents.get(row.id) ?? [],
+      mainPhotoId: row.main_photo_id,
+      mainPhotoUrl: photos.get(row.id)?.find((photo) => photo.id === row.main_photo_id)?.url ?? null,
+      photos: photos.get(row.id) ?? [],
     };
   });
 
@@ -210,16 +254,22 @@ function editResult(error: { code?: string } | null): EditVehicleResult {
   return { ok: false, error: "failed" };
 }
 
-/** Guarda tipo, capacidad, carga y coste con `update_vehicle_data` (valida sesión y rol en la base de datos). */
-export async function updateVehicleData(vehicleId: string, data: VehicleData): Promise<EditVehicleResult> {
+/**
+ * Guarda nombre, tipo, capacidad, carga, coste y disponibilidad con `update_vehicle`, en una sola transacción
+ * (valida sesión y rol en la base de datos y deja un evento por dato cambiado).
+ */
+export async function updateVehicle(vehicleId: string, data: VehicleEdit): Promise<EditVehicleResult> {
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.rpc("update_vehicle_data", {
+  const { error } = await supabase.rpc("update_vehicle", {
     p_vehicle_id: vehicleId,
+    // El generador de tipos marca todos los argumentos como no nulos; la función acepta null en estos tres.
+    p_name: data.name as string,
     p_type: data.type,
     p_capacity_m3: data.capacityM3,
-    // La carga máxima es opcional y la función acepta null, pero el generador de tipos marca todos los argumentos como no nulos.
     p_max_load_kg: data.maxLoadKg as number,
     p_cost_per_km_cents: data.costPerKmCents,
+    p_active: data.active,
+    p_reason: data.reason as InactiveReason,
   });
   return editResult(error);
 }

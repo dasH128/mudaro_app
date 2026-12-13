@@ -1,11 +1,14 @@
 import Link from "next/link";
 
 import { Icon } from "@/app/components/app-icon";
+import { ROUTES, localePath } from "@/app/lib/routes";
 import type { Locale } from "@/app/i18n/config";
 import { interpolate, pluralize } from "@/app/i18n/interpolate";
 import {
+  formatCompact,
   formatDate,
   formatDayMonthShort,
+  formatEuro,
   formatInteger,
   formatMonthName,
   formatWeekdayDay,
@@ -16,10 +19,9 @@ import { describeEvent, describeStatus, type FleetText } from "../fleet-text";
 import { ActiveSwitch } from "@/app/components/active-switch";
 import { PanelEscape } from "@/app/components/panel-escape";
 import { setVehicleActiveAction } from "../../application/actions/edit-vehicle";
-import { VEHICLE_TYPES, type VehicleType } from "../../domain/new-vehicle";
 import { StatusPill, VehicleTile, focusRing } from "./fleet-parts";
-import { VehicleDataForm } from "./vehicle-data-form";
-import { VehicleDocuments } from "./vehicle-documents";
+import { expiryState, sortDocuments } from "../../domain/documents";
+import { DOCUMENT_PILL, nameOf, stateLabel } from "../document-text";
 
 type Props = {
   lang: Locale;
@@ -37,6 +39,9 @@ type Props = {
   /** Enlaces firmados de los ficheros de los documentos, por id del documento. */
   documentUrls: Record<string, string>;
 };
+
+/** Fotos que caben en la tira del panel; la última dice cuántas más hay. */
+const PANEL_PHOTOS = 4;
 
 /** Horas de un día completo en la barra del gráfico semanal. */
 const FULL_DAY_HOURS = 10;
@@ -70,6 +75,7 @@ export function VehiclePanel({
   const { quotes30d, usage } = vehicle;
   const [nextWarnJob] = vehicle.jobs.filter((job) => job.date > today);
   const showUsageNote = isIdle(vehicle, today);
+  const editHref = localePath(lang, ROUTES.fleet.edit(vehicle.id));
 
   return (
     <aside
@@ -116,6 +122,17 @@ export function VehiclePanel({
               </span>
             </div>
           </div>
+
+          {showCost ? (
+            // Todo lo que se edita (datos, documentos) está en la página de edición (docs/plan-vehicle-edit-page.md)
+            <Link
+              href={editHref}
+              className={`inline-flex h-10 items-center justify-center gap-2 rounded-full border border-field-border bg-surface px-4 text-sm font-bold ${focusRing}`}
+            >
+              <Icon name="pencil" size={16} />
+              {p.editVehicle}
+            </Link>
+          ) : null}
 
           <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl bg-surface-soft px-3.5 py-3">
             <span className="flex flex-wrap items-center gap-2">
@@ -252,29 +269,122 @@ export function VehiclePanel({
         </section>
 
         {showCost ? (
-          // Editar exige ver el coste por km, que solo ve el administrador (RNF-03); solo él entra en el panel.
-          <VehicleDataForm
-            key={vehicle.id}
-            lang={lang}
-            vehicle={vehicle}
-            t={{
-              data: p.data,
-              errors: t.new.errors,
-              types: Object.fromEntries(VEHICLE_TYPES.map((type) => [type, t.new.types[type].label])) as Record<VehicleType, string>,
-            }}
-          />
+          // Solo consulta: se edita en la página de edición (docs/plan-vehicle-edit-page.md). El coste por km y los
+          // documentos solo los ve el administrador (RNF-03, RF-70); solo él entra en el panel.
+          <section aria-labelledby="vehicle-data" className="flex flex-col gap-2.5">
+            <div className="flex items-baseline justify-between gap-2">
+              <h3 id="vehicle-data" className={heading}>
+                {p.data.title}
+              </h3>
+              <Link href={`${editHref}#section-capacity`} className={`text-[13px] font-bold underline ${focusRing}`}>
+                {p.data.edit}
+              </Link>
+            </div>
+            <dl className="grid grid-cols-2 gap-2">
+              {[
+                { label: p.data.type, value: t.new.types[vehicle.type].label },
+                { label: p.data.capacity, value: `${formatCompact(vehicle.capacityM3)} m³` },
+                { label: p.data.maxLoad, value: vehicle.maxLoadKg === null ? "—" : `${formatInteger(vehicle.maxLoadKg)} kg` },
+                { label: p.data.costPerKm, value: vehicle.costPerKmCents === null ? "—" : formatEuro(vehicle.costPerKmCents) },
+              ].map((item) => (
+                <div key={item.label} className={statBox}>
+                  <dt className="text-xs text-muted">{item.label}</dt>
+                  <dd className="text-[15px] font-bold">{item.value}</dd>
+                </div>
+              ))}
+            </dl>
+            {vehicle.costMissing ? (
+              <p className="flex gap-2.5 rounded-[14px] border border-warn-border bg-warn-surface px-3.5 py-3 text-[13px] leading-snug text-warn-foreground">
+                <Icon name="info" size={18} className="flex-none" />
+                {p.data.costMissing}
+              </p>
+            ) : null}
+          </section>
         ) : null}
 
         {showCost ? (
-          <VehicleDocuments
-            key={`documents-${vehicle.id}`}
-            lang={lang}
-            vehicleId={vehicle.id}
-            documents={vehicle.documents}
-            fileUrls={documentUrls}
-            today={today}
-            t={{ documents: p.documents, types: t.documentTypes }}
-          />
+          <section aria-labelledby="vehicle-documents" className="flex flex-col gap-2.5">
+            <div className="flex items-baseline justify-between gap-2">
+              <h3 id="vehicle-documents" className={heading}>
+                {p.documents.title}
+              </h3>
+              <Link href={`${editHref}#section-documents`} className={`text-[13px] font-bold underline ${focusRing}`}>
+                {p.documents.manage}
+              </Link>
+            </div>
+            {vehicle.documents.length === 0 ? (
+              <p className="rounded-[14px] bg-surface-soft p-3.5 text-sm text-muted">{p.documents.empty}</p>
+            ) : (
+              <ul className="flex flex-col gap-2">
+                {sortDocuments(vehicle.documents).map((document) => {
+                  const state = expiryState(document.expiresOn, today);
+                  const url = documentUrls[document.id];
+                  const text = { documents: p.documents, types: t.documentTypes };
+                  return (
+                    <li key={document.id} className="flex flex-col gap-1 rounded-[14px] border border-line-soft p-3">
+                      <span className="flex flex-wrap items-center justify-between gap-2">
+                        <strong className="text-sm">{nameOf(document, text)}</strong>
+                        <span className={`inline-flex h-6.5 items-center rounded-full px-2.5 text-xs font-bold whitespace-nowrap ${DOCUMENT_PILL[state.kind]}`}>
+                          {stateLabel(state, lang, text)}
+                        </span>
+                      </span>
+                      <span className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted">
+                        {document.expiresOn ? interpolate(p.documents.validUntil, { date: formatDate(document.expiresOn) }) : p.documents.noExpiry}
+                        {url ? (
+                          <a href={url} target="_blank" rel="noopener noreferrer" className={`font-bold text-foreground underline ${focusRing}`}>
+                            {p.documents.openFile}
+                          </a>
+                        ) : null}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        ) : null}
+
+        {showCost ? (
+          // Fotos (RF-73, RF-74): las más recientes, cada una se abre en grande; se gestionan en la página de edición
+          <section aria-labelledby="vehicle-photos" className="flex flex-col gap-2.5">
+            <div className="flex items-baseline justify-between gap-2">
+              <h3 id="vehicle-photos" className={heading}>
+                {p.photos.title}
+              </h3>
+              <Link href={`${editHref}#section-photos`} className={`text-[13px] font-bold underline ${focusRing}`}>
+                {p.photos.manage}
+              </Link>
+            </div>
+            {vehicle.photos.length === 0 ? (
+              <p className="rounded-[14px] bg-surface-soft p-3.5 text-sm text-muted">{p.photos.empty}</p>
+            ) : (
+              <ul className="grid grid-cols-4 gap-2">
+                {vehicle.photos.slice(0, PANEL_PHOTOS).map((photo, index) => {
+                  const hidden = vehicle.photos.length - PANEL_PHOTOS;
+                  const alt = interpolate(t.edit.photos.photoAlt, { date: formatDate(photo.takenOn) });
+                  return (
+                    <li key={photo.id} className="relative aspect-square overflow-hidden rounded-xl bg-surface-head">
+                      {photo.url ? (
+                        <a href={photo.url} target="_blank" rel="noopener noreferrer" className={`block size-full ${focusRing}`}>
+                          {/* Enlace firmado y temporal de Storage: next/image no aporta nada aquí */}
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={photo.url} alt={alt} className="size-full object-cover" />
+                        </a>
+                      ) : null}
+                      {index === PANEL_PHOTOS - 1 && hidden > 0 ? (
+                        <Link
+                          href={`${editHref}#section-photos`}
+                          className={`absolute inset-0 grid place-items-center bg-foreground/60 text-base font-bold text-background ${focusRing}`}
+                        >
+                          {interpolate(p.photos.more, { count: hidden + 1 })}
+                        </Link>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
         ) : null}
 
         <section aria-labelledby="vehicle-usage" className="flex flex-col gap-2.5">

@@ -21,7 +21,7 @@ const card = "flex min-w-0 scroll-mt-6 flex-col gap-3.5 rounded-[22px] border bo
 const heading = "font-display text-[22px] font-extrabold";
 
 /** Campo con unidad al final (m³, kg, €). El borde rojo y `aria-invalid` los lleva el contenedor. */
-function UnitInput({
+export function UnitInput({
   id,
   value,
   onChange,
@@ -228,12 +228,12 @@ export function AvailabilitySection({ t, values, set }: Pick<Props, "t" | "value
   );
 }
 
-/** Más sobre el vehículo: documentos (en la ficha, después de guardar) y lo que vendrá más adelante (fotos y mantenimiento). */
+/** Más sobre el vehículo: documentos y fotos (en la ficha, después de guardar) y lo que vendrá más adelante (mantenimiento). */
 export function UpcomingSection({ t }: { t: NewVehicleText }) {
   const u = t.upcoming;
   const items = [
     { ...u.documents, badge: u.documents.badge, soon: false },
-    { ...u.photos, badge: u.badge, soon: true },
+    { ...u.photos, badge: u.photos.badge, soon: false },
     { ...u.maintenance, badge: u.badge, soon: true },
   ];
 
