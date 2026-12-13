@@ -4,27 +4,28 @@ import { revalidatePath } from "next/cache";
 
 import { ROUTES, localePath } from "@/app/lib/routes";
 import { requireCompanySession } from "@/features/auth/application/require-session";
-import { setVehicleActive, updateVehicleData } from "../../infrastructure/fleet.repo";
+import { setVehicleActive, updateVehicle } from "../../infrastructure/fleet.repo";
 import {
   parseVehicleActive,
-  parseVehicleData,
+  parseVehicleEdit,
   type VehicleActiveState,
-  type VehicleDataState,
+  type VehicleEditState,
 } from "../schemas/vehicle-data";
 
-// RF-05: editar, desactivar y reactivar un vehículo desde su panel. Cada acción comprueba sesión y rol en servidor
-// (solo administradores, RNF-03); las funciones de la base de datos lo vuelven a comprobar.
+// RF-05: editar un vehículo desde su página de edición y desactivarlo o reactivarlo desde su panel. Cada acción
+// comprueba sesión y rol en servidor (solo administradores, RNF-03); las funciones de la base de datos lo vuelven a comprobar.
 
-/** Guarda tipo, capacidad, carga y coste. El panel la llama al salir de cada campo. */
-export async function updateVehicleDataAction(_previous: VehicleDataState, formData: FormData): Promise<VehicleDataState> {
+/** "Guardar alterações": nombre, tipo, capacidad, carga, coste y disponibilidad, todo o nada (update_vehicle). */
+export async function saveVehicleAction(_previous: VehicleEditState, formData: FormData): Promise<VehicleEditState> {
   await requireCompanySession(formData.get("lang"));
-  const parsed = parseVehicleData(formData);
+  const parsed = parseVehicleEdit(formData);
   if (!parsed.ok) return { status: "error", fieldErrors: parsed.fieldErrors, formError: parsed.formError };
 
-  const saved = await updateVehicleData(parsed.vehicleId, parsed.data);
+  const saved = await updateVehicle(parsed.vehicleId, parsed.data);
   if (!saved.ok) return { status: "error", fieldErrors: {}, formError: saved.error };
 
   revalidatePath(localePath(parsed.lang, ROUTES.fleet.list));
+  revalidatePath(localePath(parsed.lang, ROUTES.fleet.edit(parsed.vehicleId)));
   return { status: "saved", at: Date.now() };
 }
 

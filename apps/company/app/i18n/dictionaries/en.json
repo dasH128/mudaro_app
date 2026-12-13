@@ -23,7 +23,8 @@
     "quoteEditorTitle": "Quote · Mudaro",
     "teamNewTitle": "New person · Mudaro",
     "jobTitle": "Job · Mudaro",
-    "jobPrintTitle": "Record · Mudaro"
+    "jobPrintTitle": "Record · Mudaro",
+    "fleetEditTitle": "Edit vehicle"
   },
   "auth": {
     "noAccess": {
@@ -1326,6 +1327,14 @@
           },
           "text": "Without it, the cost and margin of quotes are wrong.",
           "action": "Complete details"
+        },
+        "documents": {
+          "title": {
+            "one": "{count} document expired or expiring",
+            "other": "{count} documents expired or expiring"
+          },
+          "text": "Some fleet deadlines have passed or end in the next 30 days.",
+          "action": "See documents"
         }
       },
       "toolbar": {
@@ -1420,13 +1429,11 @@
           "type": "Type",
           "costMissing": "Without a cost per km, the cost and margin of quotes are wrong.",
           "privacy": "Cost per km is only visible to administrators. Changes do not affect quotes already sent.",
-          "saveOnBlur": "Saves when you leave the field",
-          "saving": "Saving…",
-          "saved": "Saved",
           "formErrors": {
             "notFound": "This vehicle is no longer in your fleet. Reload the page.",
             "failed": "Could not save. Try again."
-          }
+          },
+          "edit": "Edit details"
         },
         "usage": {
           "title": "Use in {month}",
@@ -1444,7 +1451,21 @@
           "typeChanged": "Type: {from} → {to}",
           "capacityChanged": "Capacity: {from} → {to} m³",
           "costSet": "Cost per km set: {to}",
-          "reactivated": "Reactivated"
+          "reactivated": "Reactivated",
+          "documentAdded": "Document added: {document}",
+          "documentRenewed": "{document}: valid {from} → {to}",
+          "documentFile": "{document}: file updated",
+          "documentEdited": "{document} updated",
+          "documentDeleted": "Document deleted: {document}",
+          "renamed": "Name: {from} → {to}",
+          "noName": "no name",
+          "photoAdded": "Photo added",
+          "photosAdded": "{count} photos added",
+          "mainPhotoAdded": "Main photo added",
+          "mainPhotoChanged": "Main photo changed",
+          "mainPhotoRemoved": "Main photo removed",
+          "photoDeleted": "Photo deleted",
+          "mainPhotoDeleted": "Main photo deleted"
         },
         "deactivation": {
           "title": "Why is it going inactive?",
@@ -1455,6 +1476,74 @@
             "workshop": "In the workshop",
             "other": "Other reason"
           }
+        },
+        "documents": {
+          "title": "Documents and deadlines",
+          "empty": "No documents yet. Add the inspection, insurance and other deadlines and we will warn you 30 days before they expire.",
+          "add": "Add document",
+          "type": "Type",
+          "name": "Document name",
+          "namePlaceholder": "E.g. Green card",
+          "expiresOn": "Valid until",
+          "expiresHint": "Optional. We warn you 30 days before.",
+          "notes": "Notes",
+          "file": "File",
+          "fileHint": "PDF, JPEG or PNG, up to 5 MB.",
+          "replaceFile": "Replace file",
+          "removeFile": "Remove the current file",
+          "openFile": "View file",
+          "noExpiry": "No expiry",
+          "validUntil": "Valid until {date}",
+          "state": {
+            "expired": {
+              "one": "Expired {count} day ago",
+              "other": "Expired {count} days ago"
+            },
+            "expiring": {
+              "one": "Expires in {count} day",
+              "other": "Expires in {count} days"
+            },
+            "expiringToday": "Expires today",
+            "valid": "Up to date"
+          },
+          "save": "Save",
+          "saving": "Saving…",
+          "cancel": "Cancel",
+          "edit": "Edit",
+          "delete": "Delete",
+          "confirmDelete": "Delete this document?",
+          "yesDelete": "Yes, delete",
+          "no": "No",
+          "deleting": "Deleting…",
+          "privacy": "Only administrators see the documents.",
+          "errors": {
+            "nameRequired": "Enter the document name.",
+            "nameTooLong": "The name must be 60 characters or fewer.",
+            "dateInvalid": "Enter the date as dd/mm/yyyy.",
+            "notesTooLong": "Notes must be 500 characters or fewer.",
+            "fileType": "The file must be PDF, JPEG or PNG.",
+            "fileTooBig": "The file is larger than 5 MB.",
+            "duplicate": "This vehicle already has a document of this type. Edit the existing one.",
+            "notFound": "This document no longer exists. Refresh the page.",
+            "upload": "The file could not be uploaded. Try again.",
+            "failed": "Could not save. Try again."
+          },
+          "chooseFile": "Choose file",
+          "dropHint": "Click here or drag the file into this box.",
+          "replaceHint": "The new file replaces the current one when you save.",
+          "changeFile": "Change",
+          "clearFile": "Remove",
+          "subtitle": "One document per type, plus any \"Other\" you need. We warn you 30 days before each deadline.",
+          "noFile": "No file",
+          "renew": "Renew",
+          "manage": "Manage documents"
+        },
+        "editVehicle": "Edit vehicle",
+        "photos": {
+          "title": "Photos",
+          "manage": "Manage photos",
+          "empty": "No photos yet.",
+          "more": "+{count}"
         }
       },
       "empty": {
@@ -1505,7 +1594,8 @@
           "maintenance": "Maintenance",
           "soon": "Soon",
           "done": "Completed",
-          "todo": "To complete"
+          "todo": "To complete",
+          "afterSave": "On the vehicle"
         },
         "type": {
           "title": "What type of vehicle is it?",
@@ -1566,11 +1656,13 @@
           "title": "More about the vehicle",
           "documents": {
             "title": "Documents and deadlines",
-            "text": "Inspection, insurance and services, with a reminder before they expire."
+            "text": "Add the inspection, insurance and other deadlines on the vehicle page. We warn you 30 days before they expire.",
+            "badge": "After saving"
           },
           "photos": {
             "title": "Photos",
-            "text": "So the team can recognise the vehicle and record its condition."
+            "text": "So the team can recognise the vehicle and record its condition.",
+            "badge": "After saving"
           },
           "maintenance": {
             "title": "Maintenance and expenses",
@@ -1615,6 +1707,115 @@
           "invalid": "Invalid value."
         },
         "draftSaved": "Draft saved automatically"
+      },
+      "documentTypes": {
+        "inspection": "Inspection (IPO)",
+        "insurance": "Insurance",
+        "tachograph": "Tachograph",
+        "transport_license": "Transport licence",
+        "service": "Service",
+        "other": "Other"
+      },
+      "edit": {
+        "title": "Edit vehicle",
+        "breadcrumb": "Edit",
+        "unsaved": {
+          "one": "{count} unsaved change",
+          "other": "{count} unsaved changes"
+        },
+        "noChanges": "No unsaved changes",
+        "plateLocked": "The plate can't be changed. If it's wrong, deactivate this vehicle and add it again.",
+        "capacityNote": "Quotes already sent keep the values they were calculated with.",
+        "reason": "Reason",
+        "aside": {
+          "changes": "Changes",
+          "none": "You haven't changed anything yet.",
+          "fields": {
+            "type": "Type",
+            "name": "Name",
+            "capacity": "Capacity",
+            "maxLoad": "Max load",
+            "cost": "Cost per km",
+            "active": "Availability"
+          },
+          "active": "Active",
+          "inactive": "Inactive",
+          "empty": "empty",
+          "documents": "Documents",
+          "documentsOk": "All up to date",
+          "documentsNone": "No documents yet."
+        },
+        "actions": {
+          "back": "Back to fleet",
+          "discard": "Discard changes",
+          "save": "Save changes",
+          "saving": "Saving…"
+        },
+        "saved": "Changes saved",
+        "nameHint": "What the team calls it. Without a name, the fleet shows the plate.",
+        "availabilityOn": "Included in quotes and the schedule.",
+        "availabilityOff": "Not included in quotes or the schedule until you activate it.",
+        "documentsAttention": {
+          "one": "{count} document needs attention",
+          "other": "{count} documents need attention"
+        },
+        "typeSubtitle": "Change it if the vehicle was classified wrongly. Capacity and costs don't change on their own.",
+        "photos": {
+          "title": "Photos",
+          "subtitle": "The main photo helps the crew recognise the vehicle. The others record its condition, with a date.",
+          "main": "Main photo",
+          "mainHint": "Shown in the fleet list and in the vehicle panel.",
+          "noMain": "Without a main photo, the fleet shows the icon.",
+          "choose": "Choose photo",
+          "change": "Change photo",
+          "remove": "Remove",
+          "removing": "Removing…",
+          "condition": "Vehicle condition",
+          "conditionHint": "Only administrators see these photos.",
+          "add": "Add photos",
+          "dropHint": "Click here or drag the photos onto this box. JPEG, PNG or WebP, up to 10 at a time.",
+          "empty": "No condition photos yet.",
+          "takenOn": "Taken on {date}",
+          "useAsMain": "Use as main",
+          "isMain": "Main",
+          "delete": "Delete",
+          "confirmDelete": "Delete this photo?",
+          "yesDelete": "Yes, delete",
+          "no": "No",
+          "deleting": "Deleting…",
+          "count": {
+            "one": "{count} photo",
+            "other": "{count} photos"
+          },
+          "selected": {
+            "one": "{count} photo selected",
+            "other": "{count} photos selected"
+          },
+          "date": "Taken on",
+          "dateHint": "If left empty, today is used.",
+          "note": "Note",
+          "notePlaceholder": "E.g. scratch on the rear door",
+          "asMain": "Use the first one as the main photo",
+          "save": "Save photos",
+          "saving": "Saving…",
+          "preparing": "Preparing the photos…",
+          "cancel": "Cancel",
+          "photoAlt": "Condition photo from {date}",
+          "mainAlt": "Main photo of {name}",
+          "errors": {
+            "noPhotos": "Choose at least one photo.",
+            "tooMany": "You can add up to 10 photos at a time.",
+            "fileType": "Photos must be JPEG, PNG or WebP.",
+            "fileTooBig": "One of the photos is larger than 5 MB.",
+            "tooBig": "The photos are too large for one upload. Add fewer at a time.",
+            "dateInvalid": "Write the date as dd/mm/yyyy.",
+            "dateFuture": "The date can't be after today.",
+            "noteTooLong": "The note must be up to 300 characters.",
+            "notFound": "This photo or vehicle no longer exists. Refresh the page.",
+            "upload": "The photos couldn't be uploaded. Try again.",
+            "failed": "Couldn't save. Try again."
+          }
+        }
       }
     },
     "team": {

@@ -95,6 +95,11 @@ Prioridad:
 | RF-06 | Configurar tarifa: precio y coste por hora de operario, precio por km, suplementos por piso y aparcamiento, mínimo por servicio, factor de estiba, velocidad media, IVA | P0 | Guardar cambios crea una versión nueva; los presupuestos enviados conservan la versión con la que se calcularon |
 | RF-07 | Servicios extra de la empresa con modo de precio (fijo, por unidad, por hora, por m³, por m³ y mes) | P0 | Cada servicio cuelga de un tipo del catálogo de Mudaro ("Embalagem básica" y "Embalagem premium" del tipo Embalagem) o es un servicio propio sin tipo. Los servicios propios no aparecen en el inventario: la empresa solo los añade al presupuestar |
 | RF-08 | Asistente de configuración inicial con valores por defecto | P1 | Una empresa nueva puede crear su primer presupuesto en menos de 10 minutos desde el registro |
+| RF-70 | Documentos del vehículo: tipo (IPO, seguro, tacógrafo, licencia de transporte, revisión u "Outro" con nombre), caducidad opcional, notas y fichero opcional (PDF, JPEG o PNG) | P1 | El administrador añade, edita y elimina documentos desde la ficha del vehículo. Un documento vigente por tipo, salvo "Outro". Cada cambio queda en el historial (RNF-08). El operario no los ve. Detalle en `docs/plan-vehicle-documents.md` |
+| RF-71 | Aviso de documentos del vehículo que caducan | P1 | Frota y la ficha del vehículo muestran los documentos caducados y los que caducan en los próximos 30 días. Es un aviso: el vehículo sigue disponible |
+| RF-72 | Aviso en la agenda por documentos caducados | P2 | Al asignar un vehículo a un trabajo cuya fecha cae después de la caducidad de su IPO o su seguro, la pantalla lo avisa |
+| RF-73 | Foto principal del vehículo | P2 | El administrador sube, cambia o quita la foto desde la página de edición del vehículo. Sustituye al icono en la lista, las tarjetas y el panel de Frota. Sin foto se ve el icono. Detalle en `docs/plan-vehicle-photos.md` |
+| RF-74 | Fotos del estado del vehículo | P2 | El administrador añade fotos con fecha (por defecto, hoy) y una nota opcional, y elimina las que suba por error. Se ven en la ficha, de la más reciente a la más antigua. Solo las ve el administrador. Cada alta y baja queda en el historial (RNF-08) |
 | RF-09 | Ajustar volumen o peso de un objeto del catálogo solo para la empresa | P1 | El ajuste se usa en los cálculos de esa empresa y no afecta a las demás |
 
 ### M3 · Catálogo de objetos
@@ -343,7 +348,7 @@ El modelo de datos ya deja preparadas estas fases. El orden depende de lo que pi
 - [ ] Servicio de mapas y su coste por consulta. En el piloto (19/11/2026) la empresa escribe los km a mano; el servicio se decide después.
 - [ ] Fuente y responsable del catálogo inicial de objetos.
 - [x] Tecnología de la web del cliente: Next.js (React) en `apps/client`, decidido el 19/11/2026 (ver `docs/architecture-system.md`). Falta el dominio.
-- [ ] Requisitos legales que el IMT exige a las empresas del piloto según el tipo de vehículo (verificar antes de dar de alta empresas).
+- [ ] Requisitos legales que el IMT exige a las empresas del piloto según el tipo de vehículo (verificar antes de dar de alta empresas). Verificado el 12/12/2026 en fuentes oficiales: licencia del IMT para transporte por cuenta ajena con vehículos de peso bruto igual o superior a 2500 kg (DL 257/2007) e IPO anual de los pesados de mercancías desde el primer año. Falta confirmar la IPO de los ligeros de mercancías, la revisión del tacógrafo y la lista de documentos a bordo (ver `docs/plan-vehicle-documents.md`).
 - [ ] Precio de la suscripción y modelo de cobro tras el piloto.
 - [ ] Caducidad real del convite al administrador (hoy 7 días como valor provisional): depende de la configuración de Supabase Auth.
 - [ ] Regiones del piloto para el desplegable "Região" (hoy hay un valor de ejemplo).

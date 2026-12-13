@@ -5,6 +5,7 @@ import { startTransition, useActionState, useState, type FormEvent } from "react
 
 import { Icon } from "@/app/components/app-icon";
 import type { Locale } from "@/app/i18n/config";
+import { compressImage } from "@/app/lib/compress-image";
 import {
   addPhotosAction,
   deleteRecordAction,
@@ -34,25 +35,6 @@ const label = "flex flex-col gap-1 text-[13px] font-bold";
 const primary = `inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-foreground px-4.5 text-sm font-bold text-background disabled:cursor-wait disabled:opacity-70 ${focusRing}`;
 const secondary = `inline-flex h-10 cursor-pointer items-center rounded-full border border-field-border bg-surface px-4 text-sm font-bold text-foreground ${focusRing}`;
 
-/** Lado máximo de las fotos comprimidas en el navegador. */
-const MAX_SIDE = 1600;
-
-/** Reduce una foto a JPEG de 1600 px como mucho. Si el navegador no sabe abrirla (p. ej. HEIC en Chrome), la deja igual. */
-async function compress(file: File): Promise<File> {
-  try {
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
-    return blob ? new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" }) : file;
-  } catch {
-    return file;
-  }
-}
-
 /** Envía el formulario a la acción, comprimiendo antes las fotos de los campos indicados. */
 function useSubmit(action: (formData: FormData) => void, fileFields: string[] = []) {
   const [preparing, setPreparing] = useState(false);
@@ -64,7 +46,7 @@ function useSubmit(action: (formData: FormData) => void, fileFields: string[] = 
       for (const name of fileFields) {
         const files = formData.getAll(name).filter((item): item is File => item instanceof File && item.size > 0);
         formData.delete(name);
-        for (const file of files) formData.append(name, await compress(file));
+        for (const file of files) formData.append(name, await compressImage(file));
       }
       setPreparing(false);
     }

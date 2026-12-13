@@ -21,7 +21,7 @@ const card = "flex min-w-0 scroll-mt-6 flex-col gap-3.5 rounded-[22px] border bo
 const heading = "font-display text-[22px] font-extrabold";
 
 /** Campo con unidad al final (m³, kg, €). El borde rojo y `aria-invalid` los lleva el contenedor. */
-function UnitInput({
+export function UnitInput({
   id,
   value,
   onChange,
@@ -228,20 +228,28 @@ export function AvailabilitySection({ t, values, set }: Pick<Props, "t" | "value
   );
 }
 
-/** Lo que vendrá más adelante: documentos, fotos y mantenimiento. */
+/** Más sobre el vehículo: documentos y fotos (en la ficha, después de guardar) y lo que vendrá más adelante (mantenimiento). */
 export function UpcomingSection({ t }: { t: NewVehicleText }) {
   const u = t.upcoming;
-  const items = [u.documents, u.photos, u.maintenance];
+  const items = [
+    { ...u.documents, badge: u.documents.badge, soon: false },
+    { ...u.photos, badge: u.photos.badge, soon: false },
+    { ...u.maintenance, badge: u.badge, soon: true },
+  ];
 
   return (
     <section aria-labelledby="upcoming" className="flex flex-col gap-2.5 rounded-[22px] border-2 border-dashed border-accent bg-surface-soft px-6 py-5">
-      <h2 id="upcoming" className="flex items-center gap-2 text-base font-bold">
-        <span className="rounded-full bg-status-config-surface px-2 py-[3px] text-[10px] font-bold tracking-[0.06em] uppercase">{u.badge}</span>
+      <h2 id="upcoming" className="text-base font-bold">
         {u.title}
       </h2>
       <ul className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-2.5 text-[13px] leading-snug text-muted">
         {items.map((item) => (
-          <li key={item.title}>
+          <li key={item.title} className="flex flex-col items-start gap-1">
+            <span
+              className={`rounded-full px-2 py-[3px] text-[10px] font-bold tracking-[0.06em] uppercase ${item.soon ? "bg-line-soft" : "bg-status-config-surface text-foreground"}`}
+            >
+              {item.badge}
+            </span>
             <strong className="block text-foreground">{item.title}</strong>
             {item.text}
           </li>

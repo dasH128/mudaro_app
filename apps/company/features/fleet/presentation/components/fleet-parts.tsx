@@ -36,8 +36,20 @@ export function IssueBadge({ children }: { children: string }) {
 
 type TileProps = { vehicle: Vehicle; size: number; iconSize: number; radius: string };
 
-/** Ficha con el icono del vehículo: camión en tinta, furgão en kraft claro, inactivo apagado. */
+/**
+ * Ficha del vehículo: su foto principal (RF-73) o, sin ella, el icono (camión en tinta, furgão en kraft claro,
+ * inactivo apagado). Es decorativa: el nombre va siempre al lado.
+ */
 export function VehicleTile({ vehicle, size, iconSize, radius }: TileProps) {
+  if (vehicle.mainPhotoUrl) {
+    return (
+      <span aria-hidden style={{ width: size, height: size }} className={`flex-none overflow-hidden bg-surface-head ${radius}`}>
+        {/* Enlace firmado y temporal de Storage: next/image no aporta nada aquí */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={vehicle.mainPhotoUrl} alt="" className={`size-full object-cover ${vehicle.active ? "" : "opacity-60 grayscale"}`} />
+      </span>
+    );
+  }
   const look = !vehicle.active
     ? "bg-line-soft text-muted"
     : vehicle.kind === "truck"

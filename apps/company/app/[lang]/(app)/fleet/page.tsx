@@ -21,6 +21,7 @@ import {
   summarize,
 } from "@/features/fleet/domain/fleet";
 import { getFleetOverview } from "@/features/fleet/infrastructure/fleet.repo";
+import { getVehicleDocumentUrls } from "@/features/fleet/infrastructure/vehicle-documents.repo";
 import { FleetAlertsSection } from "@/features/fleet/presentation/components/fleet-alerts";
 import { FleetCards } from "@/features/fleet/presentation/components/fleet-cards";
 import { FleetEmpty } from "@/features/fleet/presentation/components/fleet-empty";
@@ -60,7 +61,8 @@ export default async function FleetPage({ searchParams }: PageProps<"/[lang]/fle
   // "Parado há 23 dias", los trabajos de hoy y el gráfico de la semana dependen de hoy
   await connection();
   const today = todayLisbon();
-  const { vehicles, metrics } = await getFleetOverview({ includeCost: canSeeCost });
+  // Las fotos del vehículo abierto se firman todas (tira del panel); del resto, solo la principal
+  const { vehicles, metrics } = await getFleetOverview({ includeCost: canSeeCost, signPhotosOf: first(params.vehicle) });
 
   // Primer uso: la empresa aún no tiene ningún vehículo (ni activo ni inactivo)
   if (vehicles.length === 0) return <FleetEmpty lang={locale} t={t} />;
@@ -72,6 +74,8 @@ export default async function FleetPage({ searchParams }: PageProps<"/[lang]/fle
   const opened = vehicles.find((v) => v.id === requested);
   const order = opened && !arranged.all.includes(opened) ? [...arranged.all, opened] : arranged.all;
   const index = opened ? order.indexOf(opened) : -1;
+  // Enlaces firmados (10 minutos) solo de los ficheros del vehículo abierto, y solo para el administrador (RF-70).
+  const documentUrls = opened && canSeeCost ? await getVehicleDocumentUrls(opened.id) : {};
 
   const base = { filter, q, sort, view };
   const hrefFor = (position: number) => fleetHref(locale, { ...base, vehicle: order[(position + order.length) % order.length]?.id });
@@ -134,6 +138,7 @@ export default async function FleetPage({ searchParams }: PageProps<"/[lang]/fle
             nextHref={hrefFor(index + 1)}
             closeHref={fleetHref(locale, base)}
             showCost={canSeeCost}
+            documentUrls={documentUrls}
           />
         ) : null}
       </div>

@@ -2,6 +2,7 @@ import type { Locale } from "@/app/i18n/config";
 import type { Dictionary } from "@/app/i18n/get-dictionary";
 import { interpolate, pluralize } from "@/app/i18n/interpolate";
 import { formatCompact, formatDate, formatDayMonth, formatEuro, formatInteger } from "@/app/lib/format";
+import type { VehicleDocumentType } from "../domain/documents";
 import { daysSinceLastUse, nextJob, stateOf, type VehicleState } from "../domain/fleet";
 import type { Vehicle, VehicleEvent } from "../domain/types";
 
@@ -65,6 +66,13 @@ export function describeNextUse(vehicle: Vehicle, t: FleetText, today: string): 
   return { title: `${formatDayMonth(job.date)} · ${job.start}`, sub: job.client };
 }
 
+/** Nombre visible de un documento: el tipo traducido, o el nombre libre en "Outro". */
+export function documentLabel(document: { type: VehicleDocumentType; name: string | null }, t: FleetText): string {
+  return document.type === "other" && document.name ? document.name : t.documentTypes[document.type];
+}
+
+const dateOrDash = (value: string | null) => (value === null ? "—" : formatDate(value));
+
 /** Título de cada entrada del histórico del vehículo. */
 export function describeEvent(event: VehicleEvent, t: FleetText): { title: string; meta: string } {
   const h = t.panel.history;
@@ -72,6 +80,11 @@ export function describeEvent(event: VehicleEvent, t: FleetText): { title: strin
   switch (event.kind) {
     case "added":
       return { title: event.withoutCost ? h.addedNoCost : h.added, meta };
+    case "renamed":
+      return {
+        title: interpolate(h.renamed, { from: event.from ?? h.noName, to: event.to ?? h.noName }),
+        meta,
+      };
     case "type-changed":
       return { title: interpolate(h.typeChanged, { from: t.new.types[event.from].label, to: t.new.types[event.to].label }), meta };
     case "capacity-changed":
@@ -96,5 +109,23 @@ export function describeEvent(event: VehicleEvent, t: FleetText): { title: strin
       return { title: interpolate(h.deactivated, { reason: t.inactiveReasons[event.reason].toLowerCase() }), meta };
     case "reactivated":
       return { title: h.reactivated, meta };
+    case "document-added":
+      return { title: interpolate(h.documentAdded, { document: documentLabel({ type: event.documentType, name: event.name }, t) }), meta };
+    case "document-deleted":
+      return { title: interpolate(h.documentDeleted, { document: documentLabel({ type: event.documentType, name: event.name }, t) }), meta };
+    case "document-updated": {
+      const document = documentLabel({ type: event.documentType, name: event.name }, t);
+      if (event.fromExpiresOn !== event.toExpiresOn) {
+        return { title: interpolate(h.documentRenewed, { document, from: dateOrDash(event.fromExpiresOn), to: dateOrDash(event.toExpiresOn) }), meta };
+      }
+      return { title: interpolate(event.fileChanged ? h.documentFile : h.documentEdited, { document }), meta };
+    }
+    case "photos-added":
+      if (event.main && event.count === 1) return { title: h.mainPhotoAdded, meta };
+      return { title: event.count === 1 ? h.photoAdded : interpolate(h.photosAdded, { count: event.count }), meta };
+    case "main-photo-changed":
+      return { title: event.removed ? h.mainPhotoRemoved : h.mainPhotoChanged, meta };
+    case "photo-deleted":
+      return { title: event.wasMain ? h.mainPhotoDeleted : h.photoDeleted, meta };
   }
 }
