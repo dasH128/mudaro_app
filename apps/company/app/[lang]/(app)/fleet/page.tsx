@@ -108,6 +108,7 @@ export default async function FleetPage({ searchParams }: PageProps<"/[lang]/fle
               params={base}
               today={today}
               compact={opened !== undefined}
+              canEdit={canSeeCost}
               emptyMessage={emptyMessage}
             />
           ) : (

@@ -9,6 +9,7 @@ import { isIdle } from "../../domain/fleet";
 import type { Vehicle } from "../../domain/types";
 import { fleetHref, type FleetParams } from "../fleet-href";
 import { describeInactive, describeLastUse, describeNextUse, describeStatus, type FleetText } from "../fleet-text";
+import { ROUTES, localePath } from "@/app/lib/routes";
 import { IssueBadge, StatusPill, VehicleTile, focusRing } from "./fleet-parts";
 
 type Props = {
@@ -22,19 +23,21 @@ type Props = {
   today: string;
   /** Con el panel abierto se ocultan "Último uso" y "Próximo uso" para dar sitio. */
   compact: boolean;
+  /** Solo el administrador edita vehículos: sin permiso no sale el botón de editar. */
+  canEdit: boolean;
   /** Mensaje cuando no hay ningún vehículo (búsqueda o filtro sin resultados). */
   emptyMessage: string;
 };
 
 // Plantillas de columnas (estáticas para que Tailwind las genere)
-const COLS_FULL = "grid-cols-[minmax(240px,1.6fr)_minmax(150px,1fr)_100px_minmax(120px,0.8fr)_minmax(150px,1fr)_minmax(130px,0.8fr)_44px]";
-const COLS_COMPACT = "grid-cols-[minmax(230px,1.5fr)_minmax(130px,1fr)_100px_minmax(120px,0.8fr)_44px]";
+const COLS_FULL = "grid-cols-[minmax(240px,1.6fr)_minmax(150px,1fr)_100px_minmax(120px,0.8fr)_minmax(150px,1fr)_minmax(130px,0.8fr)_88px]";
+const COLS_COMPACT = "grid-cols-[minmax(230px,1.5fr)_minmax(130px,1fr)_100px_minmax(120px,0.8fr)_88px]";
 
 const cell = "flex min-w-0 flex-col gap-1 px-2.5";
 
 type RowProps = Omit<Props, "active" | "inactive" | "emptyMessage"> & { vehicle: Vehicle };
 
-function VehicleRow({ lang, t, vehicle, selectedId, params, today, compact }: RowProps) {
+function VehicleRow({ lang, t, vehicle, selectedId, params, today, compact, canEdit }: RowProps) {
   const selected = vehicle.id === selectedId;
   const href = fleetHref(lang, { ...params, vehicle: vehicle.id });
   const status = describeStatus(vehicle, t);
@@ -116,23 +119,34 @@ function VehicleRow({ lang, t, vehicle, selectedId, params, today, compact }: Ro
         )}
       </div>
 
-      <div role="cell">
+      <div role="cell" className="flex items-center justify-end gap-1 px-1">
         {selected ? (
-          <span className="mx-1 grid size-9 place-items-center rounded-full bg-foreground text-background">
-            <Icon name="chevronRight" size={16} strokeWidth={2.4} />
+          <span className="grid size-9 place-items-center rounded-full bg-foreground text-background">
+            <Icon name="eye" size={16} strokeWidth={2.2} />
           </span>
         ) : (
           <Link
             href={href}
             scroll={false}
             aria-label={interpolate(t.table.open, { name: vehicle.name })}
-            className={`mx-1 grid size-9 place-items-center rounded-full border border-status-off-border bg-surface text-foreground ${focusRing}`}
+            title={interpolate(t.table.open, { name: vehicle.name })}
+            className={`grid size-9 place-items-center rounded-full border border-status-off-border bg-surface text-foreground ${focusRing}`}
           >
             <LinkPending>
-              <Icon name="chevronRight" size={16} strokeWidth={2.4} />
+              <Icon name="eye" size={16} strokeWidth={2.2} />
             </LinkPending>
           </Link>
         )}
+        {canEdit ? (
+          <Link
+            href={localePath(lang, ROUTES.fleet.edit(vehicle.id))}
+            aria-label={interpolate(t.table.edit, { name: vehicle.name })}
+            title={interpolate(t.table.edit, { name: vehicle.name })}
+            className={`grid size-9 place-items-center rounded-full border border-status-off-border bg-surface text-foreground ${focusRing}`}
+          >
+            <Icon name="pencil" size={16} strokeWidth={2.2} />
+          </Link>
+        ) : null}
       </div>
     </div>
   );
