@@ -24,7 +24,8 @@
     "teamNewTitle": "Nueva persona · Mudaro",
     "jobTitle": "Trabajo · Mudaro",
     "jobPrintTitle": "Acta · Mudaro",
-    "fleetEditTitle": "Editar vehículo"
+    "fleetEditTitle": "Editar vehículo",
+    "teamEditTitle": "Editar persona · Mudaro"
   },
   "auth": {
     "noAccess": {
@@ -2055,7 +2056,8 @@
           "formErrors": {
             "notFound": "Esta persona ya no está en tu equipo. Recarga la página.",
             "failed": "No se ha podido guardar. Inténtalo otra vez."
-          }
+          },
+          "edit": "Editar datos"
         },
         "history": {
           "title": "Histórico",
@@ -2118,7 +2120,8 @@
             "notFound": "Esta persona ya no está en tu equipo. Recarga la página.",
             "failed": "No se pudo enviar la invitación. Inténtalo de nuevo."
           }
-        }
+        },
+        "editPerson": "Editar persona"
       },
       "empty": {
         "count": "0 operarios",
@@ -2160,6 +2163,43 @@
         "cancel": "Cancelar",
         "saving": "Añadiendo…",
         "breadcrumb": "Ruta"
+      },
+      "edit": {
+        "title": "Editar persona",
+        "breadcrumb": "Editar",
+        "unsaved": {
+          "one": "{count} cambio sin guardar",
+          "other": "{count} cambios sin guardar"
+        },
+        "noChanges": "Sin cambios por guardar",
+        "saved": "Cambios guardados",
+        "errorSummary": "Revisa los campos marcados.",
+        "nav": {
+          "label": "Secciones",
+          "title": "Ficha de la persona",
+          "data": "Datos",
+          "availability": "Disponibilidad"
+        },
+        "dataSubtitle": "Nombre, móvil y función. Los cambios no afectan a trabajos ya asignados.",
+        "availabilityOn": "Se puede asignar a trabajos y sale en la agenda.",
+        "availabilityOff": "No sale en la agenda ni se puede asignar hasta que la actives.",
+        "preview": "Así aparece en el equipo",
+        "aside": {
+          "changes": "Cambios",
+          "none": "Todavía no has cambiado nada.",
+          "empty": "vacío",
+          "fields": {
+            "name": "Nombre",
+            "phone": "Móvil",
+            "position": "Función"
+          }
+        },
+        "actions": {
+          "back": "Volver al equipo",
+          "discard": "Descartar cambios",
+          "save": "Guardar cambios",
+          "saving": "Guardando…"
+        }
       }
     },
     "clients": {

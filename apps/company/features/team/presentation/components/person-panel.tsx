@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Icon } from "@/app/components/app-icon";
 import { ActiveSwitch } from "@/app/components/active-switch";
 import { PanelEscape } from "@/app/components/panel-escape";
+import { ROUTES, localePath } from "@/app/lib/routes";
 import { setCrewActiveAction } from "../../application/actions/crew";
 import type { Locale } from "@/app/i18n/config";
 import { interpolate, pluralize } from "@/app/i18n/interpolate";
@@ -11,7 +12,6 @@ import { addDays } from "@/features/fleet/domain/fleet";
 import { stateOf } from "../../domain/team";
 import { INACTIVE_REASONS, type Invite, type Member, type Person } from "../../domain/types";
 import { describeEvent, describeInviteTimes, describeRole, describeStatus, positionLabel, type TeamText } from "../team-text";
-import { CrewDataForm } from "./crew-data-form";
 import { InviteCrewForm } from "./invite-crew-form";
 import { PersonAvatar, StatusPill, focusRing } from "./team-parts";
 
@@ -238,18 +238,40 @@ function MemberSections({ lang, t, member, today }: { lang: Locale; t: TeamText;
         </div>
       </section>
 
-      {/* La clave reinicia el formulario al pasar a otra persona */}
-      <CrewDataForm
-        key={member.id}
-        lang={lang}
-        member={member}
-        t={{ data: p.data, errors: p.errors, positions: t.positions }}
-      />
+      {/* Solo consulta: se edita en la página de edición (docs/plan-crew-edit-page.md) */}
+      <section aria-labelledby="person-data" className="flex flex-col gap-2.5">
+        <div className="flex items-baseline justify-between gap-2">
+          <h3 id="person-data" className={heading}>
+            {p.data.title}
+          </h3>
+          <Link href={`${localePath(lang, ROUTES.team.edit(member.id))}#section-data`} className={`text-[13px] font-bold underline ${focusRing}`}>
+            {p.data.edit}
+          </Link>
+        </div>
+        <dl className="grid grid-cols-2 gap-2">
+          {[
+            { label: p.data.name, value: member.name },
+            { label: p.data.position, value: t.positions[member.position] },
+            { label: p.data.phone, value: member.phone ? formatPhone(member.phone) : "—" },
+          ].map((item) => (
+            <div key={item.label} className={statBox}>
+              <dt className="text-xs text-muted">{item.label}</dt>
+              <dd className="text-[15px] font-bold break-words">{item.value}</dd>
+            </div>
+          ))}
+        </dl>
+        {member.phone === null ? (
+          <p className="flex gap-2.5 rounded-[14px] border border-warn-border bg-warn-surface px-3.5 py-3 text-[13px] leading-snug text-warn-foreground">
+            <Icon name="info" size={18} className="flex-none" />
+            {p.data.phoneMissing}
+          </p>
+        ) : null}
+      </section>
     </>
   );
 }
 
-/** Panel lateral de la persona (P8): estado, semana, trabajos, números, datos y histórico; o el convite pendiente. */
+/** Panel lateral de la persona (P8): estado, semana, trabajos, números, datos en lectura e histórico; o el convite pendiente. */
 export function PersonPanel({ lang, t, person, today, position, total, previousHref, nextHref, closeHref }: Props) {
   const p = t.panel;
   const state = stateOf(person);
@@ -315,6 +337,17 @@ export function PersonPanel({ lang, t, person, today, position, total, previousH
               </span>
             ) : null}
           </div>
+
+          {member ? (
+            // Todo lo que se edita (datos) está en la página de edición; el interruptor y la invitación se quedan aquí
+            <Link
+              href={localePath(lang, ROUTES.team.edit(member.id))}
+              className={`inline-flex h-10 items-center justify-center gap-2 rounded-full border border-field-border bg-surface px-4 text-sm font-bold ${focusRing}`}
+            >
+              <Icon name="pencil" size={16} />
+              {p.editPerson}
+            </Link>
+          ) : null}
 
           {member ? (
             <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl bg-surface-soft px-3.5 py-3">

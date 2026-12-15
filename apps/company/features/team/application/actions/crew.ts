@@ -32,7 +32,7 @@ export async function createCrewAction(_previous: CrewFormState, formData: FormD
   redirect(`${localePath(parsed.lang, ROUTES.team.list)}?person=${encodeURIComponent(created.id)}`);
 }
 
-/** Guarda nombre, teléfono y función. El panel la llama al salir de cada campo. */
+/** Guarda nombre, teléfono y función desde la página de edición ("Guardar alterações"). */
 export async function updateCrewAction(_previous: CrewFormState, formData: FormData): Promise<CrewFormState> {
   await requireCompanySession(formData.get("lang"));
   const crewId = readCrewId(formData);
@@ -44,6 +44,7 @@ export async function updateCrewAction(_previous: CrewFormState, formData: FormD
   if (!saved.ok) return { status: "error", fieldErrors: {}, formError: saved.error };
 
   revalidatePath(localePath(parsed.lang, ROUTES.team.list));
+  revalidatePath(localePath(parsed.lang, ROUTES.team.edit(crewId)));
   return { status: "saved", at: Date.now() };
 }
 
@@ -57,6 +58,7 @@ export async function setCrewActiveAction(_previous: CrewActiveState, formData: 
   if (!saved.ok) return { status: "error", formError: saved.error };
 
   revalidatePath(localePath(parsed.lang, ROUTES.team.list));
+  revalidatePath(localePath(parsed.lang, ROUTES.team.edit(parsed.crewId)));
   return { status: "idle" };
 }
 

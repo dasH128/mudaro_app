@@ -24,7 +24,8 @@
     "teamNewTitle": "New person · Mudaro",
     "jobTitle": "Job · Mudaro",
     "jobPrintTitle": "Record · Mudaro",
-    "fleetEditTitle": "Edit vehicle"
+    "fleetEditTitle": "Edit vehicle",
+    "teamEditTitle": "Edit person · Mudaro"
   },
   "auth": {
     "noAccess": {
@@ -2055,7 +2056,8 @@
           "formErrors": {
             "notFound": "This person is no longer in your crew. Reload the page.",
             "failed": "Could not save. Try again."
-          }
+          },
+          "edit": "Edit details"
         },
         "history": {
           "title": "History",
@@ -2118,7 +2120,8 @@
             "notFound": "This person is no longer on your team. Reload the page.",
             "failed": "The invitation could not be sent. Try again."
           }
-        }
+        },
+        "editPerson": "Edit person"
       },
       "empty": {
         "count": "0 crew members",
@@ -2160,6 +2163,43 @@
         "cancel": "Cancel",
         "saving": "Adding…",
         "breadcrumb": "Breadcrumb"
+      },
+      "edit": {
+        "title": "Edit person",
+        "breadcrumb": "Edit",
+        "unsaved": {
+          "one": "{count} unsaved change",
+          "other": "{count} unsaved changes"
+        },
+        "noChanges": "No unsaved changes",
+        "saved": "Changes saved",
+        "errorSummary": "Check the highlighted fields.",
+        "nav": {
+          "label": "Sections",
+          "title": "Person details",
+          "data": "Details",
+          "availability": "Availability"
+        },
+        "dataSubtitle": "Name, phone and position. Changes don't affect jobs already assigned.",
+        "availabilityOn": "Can be assigned to jobs and shows in the schedule.",
+        "availabilityOff": "Not in the schedule and can't be assigned until you activate them.",
+        "preview": "How they appear in the crew",
+        "aside": {
+          "changes": "Changes",
+          "none": "You haven't changed anything yet.",
+          "empty": "empty",
+          "fields": {
+            "name": "Name",
+            "phone": "Phone",
+            "position": "Position"
+          }
+        },
+        "actions": {
+          "back": "Back to crew",
+          "discard": "Discard changes",
+          "save": "Save changes",
+          "saving": "Saving…"
+        }
       }
     },
     "clients": {
