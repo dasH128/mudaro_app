@@ -2,6 +2,7 @@ import Form from "next/form";
 import Link from "next/link";
 
 import { Icon } from "@/app/components/app-icon";
+import { ListToolbar } from "@/app/components/list-toolbar";
 import { SortMenu } from "@/app/components/sort-menu";
 import type { Locale } from "@/app/i18n/config";
 import { ROUTES, localePath } from "@/app/lib/routes";
@@ -39,68 +40,72 @@ export function TeamToolbar({ lang, t, filter, q, sort, view, person, counts }: 
   const tb = t.toolbar;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[28px] border border-line bg-surface p-2">
-      <div role="group" aria-label={tb.filterLabel} className="inline-flex flex-wrap gap-1">
-        {FILTERS.map((key) => {
-          const selected = key === filter;
-          return (
-            <Link
-              key={key}
-              href={teamHref(lang, { filter: key, q, sort, view, person })}
-              scroll={false}
-              aria-current={selected ? "true" : undefined}
-              className={`${chip} ${selected ? "border-foreground bg-foreground text-background" : "border-transparent text-foreground hover:bg-surface-soft"}`}
-            >
-              {tb.filters[key]} <span className="opacity-70">{counts[key]}</span>
-            </Link>
-          );
-        })}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        {/* GET a la misma ruta: conserva filtro, vista y persona abierta */}
-        <Form action={localePath(lang, ROUTES.team.list)} className="flex flex-wrap items-center gap-2">
-          {filter !== DEFAULT_FILTER ? <input type="hidden" name="filter" value={filter} /> : null}
-          {sort !== DEFAULT_SORT ? <input type="hidden" name="sort" value={sort} /> : null}
-          {view !== "list" ? <input type="hidden" name="view" value={view} /> : null}
-          {person ? <input type="hidden" name="person" value={person} /> : null}
-          <label className={`${field} w-52.5 gap-2`}>
-            <Icon name="search" size={16} className="text-muted" />
-            <span className="sr-only">{tb.searchLabel}</span>
-            <input
-              type="search"
-              name="q"
-              defaultValue={q}
-              placeholder={tb.searchPlaceholder}
-              className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-field-placeholder"
-            />
-          </label>
-        </Form>
-        <SortMenu
-          label={tb.sortLabel}
-          value={sort}
-          options={SORTS.map((value) => ({ value, label: tb.sort[value], href: teamHref(lang, { filter, q, sort: value, view, person }) }))}
-        />
-
-        <div role="group" aria-label={tb.view.label} className="inline-flex gap-1 rounded-full bg-surface-head p-1">
-          {VIEWS.map((key) => {
-            const selected = key === view;
+    <ListToolbar
+      rowFrom="5xl"
+      filters={
+        <div role="group" aria-label={tb.filterLabel} className="inline-flex flex-wrap gap-1">
+          {FILTERS.map((key) => {
+            const selected = key === filter;
             return (
               <Link
                 key={key}
-                href={teamHref(lang, { filter, q, sort, view: key, person })}
+                href={teamHref(lang, { filter: key, q, sort, view, person })}
                 scroll={false}
                 aria-current={selected ? "true" : undefined}
-                aria-label={tb.view[key]}
-                title={tb.view[key]}
-                className={`grid size-8.5 place-items-center rounded-full ${focusRing} ${selected ? "bg-foreground text-background" : "text-foreground"}`}
+                className={`${chip} ${selected ? "border-foreground bg-foreground text-background" : "border-transparent text-foreground hover:bg-surface-soft"}`}
               >
-                <Icon name={key === "list" ? "list" : "grid"} size={16} />
+                {tb.filters[key]} <span className="opacity-70">{counts[key]}</span>
               </Link>
             );
           })}
         </div>
-      </div>
-    </div>
+      }
+      tools={
+        <>
+          {/* GET a la misma ruta: conserva filtro, vista y persona abierta */}
+          <Form action={localePath(lang, ROUTES.team.list)} className="mr-auto w-52.5 min-w-0 basis-52.5">
+            {filter !== DEFAULT_FILTER ? <input type="hidden" name="filter" value={filter} /> : null}
+            {sort !== DEFAULT_SORT ? <input type="hidden" name="sort" value={sort} /> : null}
+            {view !== "list" ? <input type="hidden" name="view" value={view} /> : null}
+            {person ? <input type="hidden" name="person" value={person} /> : null}
+            <label className={`${field} w-full gap-2`}>
+              <Icon name="search" size={16} className="text-muted" />
+              <span className="sr-only">{tb.searchLabel}</span>
+              <input
+                type="search"
+                name="q"
+                defaultValue={q}
+                placeholder={tb.searchPlaceholder}
+                className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-field-placeholder"
+              />
+            </label>
+          </Form>
+          <SortMenu
+            label={tb.sortLabel}
+            value={sort}
+            options={SORTS.map((value) => ({ value, label: tb.sort[value], href: teamHref(lang, { filter, q, sort: value, view, person }) }))}
+          />
+  
+          <div role="group" aria-label={tb.view.label} className="inline-flex gap-1 rounded-full bg-surface-head p-1">
+            {VIEWS.map((key) => {
+              const selected = key === view;
+              return (
+                <Link
+                  key={key}
+                  href={teamHref(lang, { filter, q, sort, view: key, person })}
+                  scroll={false}
+                  aria-current={selected ? "true" : undefined}
+                  aria-label={tb.view[key]}
+                  title={tb.view[key]}
+                  className={`grid size-8.5 place-items-center rounded-full ${focusRing} ${selected ? "bg-foreground text-background" : "text-foreground"}`}
+                >
+                  <Icon name={key === "list" ? "list" : "grid"} size={16} />
+                </Link>
+              );
+            })}
+          </div>
+        </>
+      }
+    />
   );
 }
