@@ -34,7 +34,9 @@ export type MemberChange =
   | { kind: "phone-changed"; from: string | null; to: string | null }
   | { kind: "position-changed"; from: Position; to: Position }
   | { kind: "deactivated"; reason: InactiveReason }
-  | { kind: "reactivated" };
+  | { kind: "reactivated" }
+  /** Foto de la persona (RF-76): puesta o cambiada, o quitada con `removed`. */
+  | { kind: "photo-changed"; removed: boolean };
 
 export type InviteChange = { kind: "invite-sent"; channel: InviteChannel } | { kind: "invite-link-copied" };
 
@@ -66,6 +68,8 @@ export type Member = {
   /** Email del convite pendiente. Con la cuenta ya creada no se lee: el email vive en Supabase Auth. */
   email: string | null;
   account: MemberAccount;
+  /** Foto de la persona (RF-76), con enlace firmado y temporal de Storage. `null`: se ven las iniciales. */
+  photoUrl: string | null;
   active: boolean;
   /** Presente solo en operarios inactivos. */
   inactive?: { reason: InactiveReason; since: string; by: string };

@@ -2074,7 +2074,9 @@
           "phoneAdded": "Mobile added: {to}",
           "phoneChanged": "Mobile: {from} → {to}",
           "phoneRemoved": "Mobile removed",
-          "reactivated": "Reactivated"
+          "reactivated": "Reactivated",
+          "photoChanged": "Photo changed",
+          "photoRemoved": "Photo removed"
         },
         "errors": {
           "nameRequired": "Enter the name.",
@@ -2175,6 +2177,7 @@
         "saved": "Changes saved",
         "errorSummary": "Check the highlighted fields.",
         "nav": {
+          "photo": "Photo",
           "label": "Sections",
           "title": "Person details",
           "data": "Details",
@@ -2199,6 +2202,26 @@
           "discard": "Discard changes",
           "save": "Save changes",
           "saving": "Saving…"
+        },
+        "photo": {
+          "title": "Photo",
+          "subtitle": "Helps recognise the person in the list and the schedule. Administrators see it, and so does the person in the app.",
+          "hint": "Saved as soon as you choose it. You can change or remove it any time.",
+          "noPhoto": "Without a photo, initials are shown.",
+          "choose": "Choose photo",
+          "change": "Change photo",
+          "remove": "Remove",
+          "removing": "Removing…",
+          "preparing": "Preparing…",
+          "saving": "Saving…",
+          "errors": {
+            "noPhoto": "Choose a photo.",
+            "fileType": "The photo must be JPEG, PNG or WebP.",
+            "fileTooBig": "The photo is too large. Try another one.",
+            "notFound": "This person is no longer in your crew. Reload the page.",
+            "upload": "Could not upload the photo. Try again.",
+            "failed": "Could not save the photo. Try again."
+          }
         }
       }
     },

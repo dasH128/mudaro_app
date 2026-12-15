@@ -32,10 +32,11 @@ type AuditData = {
   from?: unknown;
   to?: unknown;
   reason?: unknown;
+  removed?: boolean;
 };
 
 const CREW_COLUMNS =
-  "id, name, phone, position, active, user_id, inactive_reason, inactive_since, inactive_user:company_users!crew_members_inactive_by_fkey(name)";
+  "id, name, phone, position, photo_path, active, user_id, inactive_reason, inactive_since, inactive_user:company_users!crew_members_inactive_by_fkey(name)";
 
 /** aaaa-mm-dd de Lisboa a partir de un instante. */
 function lisbonDay(instant: string): string {
@@ -61,6 +62,8 @@ function changeOf(action: string, data: AuditData): MemberChange | InviteChange 
       return isReason(data.reason) ? { kind: "deactivated", reason: data.reason } : null;
     case "crew_member_reactivated":
       return { kind: "reactivated" };
+    case "crew_member_photo_changed":
+      return { kind: "photo-changed", removed: data.removed === true };
     case "crew_member_linked":
       return { kind: "accepted", withoutPhone: false };
     case "crew_invitation_sent":
@@ -122,6 +125,9 @@ export async function getTeamOverview({ userId }: Options): Promise<TeamOverview
     history.set(row.entity_id, [...(history.get(row.entity_id) ?? []), event]);
   }
 
+  // Fotos: un solo viaje a Storage para todas las personas que la tienen
+  const photoUrls = await signCrewPhotoPaths(crewResult.data.flatMap((row) => (row.photo_path ? [row.photo_path] : [])));
+
   const people: Member[] = crewResult.data.map((row) => {
     const invitation = invitations.get(row.id);
     const account: MemberAccount = row.user_id ? { status: "active" } : (invitation ?? { status: "none" });
@@ -134,6 +140,7 @@ export async function getTeamOverview({ userId }: Options): Promise<TeamOverview
       // Solo el del convite pendiente: con la cuenta creada el email vive en Auth y el panel no lo lee
       email: account.status === "invited" ? account.email : null,
       account,
+      photoUrl: row.photo_path ? (photoUrls.get(row.photo_path) ?? null) : null,
       // TODO(app del operario): el último acceso saldrá de Auth cuando exista la app
       lastAccess: null,
       active: row.active,
@@ -235,4 +242,65 @@ export async function inviteCrewMember(crewId: string, email: string, mode: "ema
   if (error) return { ok: false, code: await functionErrorCode(error) };
   if (!data) return { ok: false, code: "unknown" };
   return { ok: true, link: data.link ?? null };
+}
+
+// Foto de la persona (RF-76). Los ficheros van al bucket privado crew-photos, ruta <company_id>/<crew_member_id>/<archivo>,
+// y se ven con enlaces firmados de 10 minutos (RNF-05). Se escribe con la sesión del administrador: la RLS, las políticas
+// del bucket y `set_crew_member_photo` vuelven a comprobar empresa y rol.
+
+const PHOTO_BUCKET = "crew-photos";
+const SIGNED_URL_SECONDS = 600;
+const PHOTO_EXTENSIONS: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+
+/** Enlaces firmados por ruta del fichero, en una sola llamada. Las rutas que no se pudieron firmar no salen. */
+async function signCrewPhotoPaths(paths: string[]): Promise<Map<string, string>> {
+  if (paths.length === 0) return new Map();
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.storage.from(PHOTO_BUCKET).createSignedUrls(paths, SIGNED_URL_SECONDS);
+  if (error) console.error(`team: no se pudieron firmar las fotos (${error.message})`);
+  return new Map((data ?? []).flatMap((item) => (item.path && item.signedUrl ? [[item.path, item.signedUrl] as const] : [])));
+}
+
+export type CrewPhotoResult<T = void> = { ok: true; value: T } | { ok: false; error: "notFound" | "invalid" | "upload" | "failed" };
+
+/** Borra ficheros del bucket: el de la foto anterior, o el recién subido si el guardado falló. */
+export async function removeCrewPhotoFiles(paths: string[]): Promise<void> {
+  if (paths.length === 0) return;
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.storage.from(PHOTO_BUCKET).remove(paths);
+  if (error) console.error(`team: no se pudieron borrar fotos del equipo (${error.message})`);
+}
+
+/** Sube la foto a la carpeta de la persona. Devuelve su ruta. */
+export async function uploadCrewPhotoFile(companyId: string, crewId: string, file: File): Promise<CrewPhotoResult<string>> {
+  const extension = PHOTO_EXTENSIONS[file.type];
+  if (!extension) return { ok: false, error: "invalid" };
+  const supabase = await createSupabaseServerClient();
+  const path = `${companyId}/${crewId}/${crypto.randomUUID()}.${extension}`;
+  const { error } = await supabase.storage.from(PHOTO_BUCKET).upload(path, file, { contentType: file.type, upsert: false });
+  if (error) {
+    console.error(`team: no se pudo subir la foto de la persona (${error.message})`);
+    return { ok: false, error: "upload" };
+  }
+  return { ok: true, value: path };
+}
+
+/**
+ * Pone, cambia o quita (`filePath` nulo) la foto con `set_crew_member_photo`. Devuelve la ruta del fichero anterior, para
+ * borrarlo del bucket, o `null` si no había o no cambió nada.
+ */
+export async function setCrewMemberPhoto(crewId: string, filePath: string | null): Promise<CrewPhotoResult<string | null>> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("set_crew_member_photo", {
+    p_id: crewId,
+    // Quitar la foto es null; el generador de tipos marca el argumento como no nulo.
+    p_file_path: filePath as string,
+  });
+  if (error) {
+    if (error.code === "P0002") return { ok: false, error: "notFound" };
+    if (error.code === "22023") return { ok: false, error: "invalid" };
+    console.error(`team: la base rechazó la foto (${error.code ?? "sin código"})`);
+    return { ok: false, error: "failed" };
+  }
+  return { ok: true, value: data };
 }

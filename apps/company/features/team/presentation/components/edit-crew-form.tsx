@@ -16,6 +16,7 @@ import { NAME_MAX, type CrewFormState, type CrewFormValues } from "../../applica
 import { INACTIVE_REASONS, POSITIONS, type Member } from "../../domain/types";
 import { teamHref } from "../team-href";
 import type { TeamText } from "../team-text";
+import { CrewPhoto } from "./crew-photo";
 import { PersonAvatar, StatusPill, focusRing } from "./team-parts";
 
 // Página de edición de la persona (docs/plan-crew-edit-page.md). "Guardar alterações" envía nombre, telemóvel y función
@@ -54,6 +55,7 @@ function initialValues(member: Member): CrewFormValues {
 function EditSectionNav({ t }: { t: EditCrewText }) {
   const n = t.edit.nav;
   const sections = [
+    { key: "photo", label: n.photo },
     { key: "data", label: n.data },
     { key: "availability", label: n.availability },
   ];
@@ -174,6 +176,16 @@ export function EditCrewForm({ lang, t, member }: Props) {
         <EditSectionNav t={t} />
 
         <div className="flex min-w-0 flex-[999_1_480px] flex-col gap-5">
+          <section id="section-photo" aria-labelledby="photo-title" className={card}>
+            <div className="flex flex-col gap-1">
+              <h2 id="photo-title" className={heading}>
+                {e.photo.title}
+              </h2>
+              <span className="text-sm text-muted">{e.photo.subtitle}</span>
+            </div>
+            <CrewPhoto lang={lang} member={member} t={e.photo} />
+          </section>
+
           <form id={FORM_ID} onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
             <input type="hidden" name="lang" value={lang} />
             <input type="hidden" name="crewId" value={member.id} />

@@ -48,13 +48,20 @@ export function PersonAvatar({ person, size }: { person: Person; size: number })
       : state === "inactive"
         ? "bg-line-soft text-muted"
         : TONES[avatarTone(person.id)];
+  const photoUrl = person.kind === "member" ? person.photoUrl : null;
   return (
     <span
       aria-hidden
       style={{ width: size, height: size, fontSize: Math.round(size * 0.35) }}
-      className={`grid flex-none place-items-center rounded-full font-bold ${look}`}
+      className={`grid flex-none place-items-center overflow-hidden rounded-full font-bold ${look}`}
     >
-      {initials(person.name)}
+      {photoUrl ? (
+        // Enlace firmado y temporal de Storage: next/image no aporta nada aquí. El nombre ya está al lado.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={photoUrl} alt="" className={`size-full object-cover ${state === "inactive" ? "opacity-60 grayscale" : ""}`} />
+      ) : (
+        initials(person.name)
+      )}
     </span>
   );
 }

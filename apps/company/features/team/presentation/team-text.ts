@@ -118,6 +118,8 @@ export function describeEvent(event: TeamEvent, t: TeamText): { title: string; m
       return { title: interpolate(h.phoneChanged, { from: formatPhone(event.from), to: formatPhone(event.to) }), meta };
     case "reactivated":
       return { title: h.reactivated, meta };
+    case "photo-changed":
+      return { title: event.removed ? h.photoRemoved : h.photoChanged, meta };
     case "position-changed":
       return {
         title: interpolate(h.positionChanged, {

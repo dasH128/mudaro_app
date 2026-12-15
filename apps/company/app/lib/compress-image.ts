@@ -4,11 +4,11 @@
 /** Lado máximo de las fotos comprimidas. */
 const MAX_SIDE = 1600;
 
-/** Reduce una foto a JPEG de 1600 px como mucho. Si el navegador no sabe abrirla (p. ej. HEIC en Chrome), la deja igual. */
-export async function compressImage(file: File): Promise<File> {
+/** Reduce una foto a JPEG de `maxSide` px (1600 por defecto) como mucho. Si el navegador no sabe abrirla (p. ej. HEIC en Chrome), la deja igual. */
+export async function compressImage(file: File, maxSide: number = MAX_SIDE): Promise<File> {
   try {
     const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(bitmap.width * scale);
     canvas.height = Math.round(bitmap.height * scale);

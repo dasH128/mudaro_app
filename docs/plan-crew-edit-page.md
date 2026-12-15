@@ -1,7 +1,7 @@
 # Mudaro · Propuesta: Equipa con panel de consulta, página de edición y foto de la persona
 
 Fecha: 15/12/2026
-Estado: plan confirmado el 15/12/2026 (decisiones T1 a T6). Pendiente de implementar.
+Estado: plan confirmado el 15/12/2026 (decisiones T1 a T6). Implementado el 15/12/2026: listas y página de edición (commits 1 y 2) y la foto (commit 3, migración `20261215154950_crew_photos`, probada con rollback). Pruebas en `docs/test-plan-crew-edit-page.md`.
 Objetivo: que Equipa se comporte igual que Frota (ojo para consultar, lápiz para editar, página de edición completa) y que cada persona del equipo pueda tener una foto, que el administrador gestiona y que el operario ve en la app móvil.
 Relacionado: `docs/plan-vehicle-edit-page.md` (el patrón que se copia) y `docs/plan-vehicle-photos.md` (mismo patrón de ficheros).
 

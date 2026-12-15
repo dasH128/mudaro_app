@@ -2074,7 +2074,9 @@
           "phoneAdded": "Telemóvel adicionado: {to}",
           "phoneChanged": "Telemóvel: {from} → {to}",
           "phoneRemoved": "Telemóvel removido",
-          "reactivated": "Reativada"
+          "reactivated": "Reativada",
+          "photoChanged": "Foto alterada",
+          "photoRemoved": "Foto removida"
         },
         "errors": {
           "nameRequired": "Indica o nome.",
@@ -2175,6 +2177,7 @@
         "saved": "Alterações guardadas",
         "errorSummary": "Verifica os campos assinalados.",
         "nav": {
+          "photo": "Foto",
           "label": "Secções",
           "title": "Ficha da pessoa",
           "data": "Dados",
@@ -2199,6 +2202,26 @@
           "discard": "Descartar alterações",
           "save": "Guardar alterações",
           "saving": "A guardar…"
+        },
+        "photo": {
+          "title": "Foto",
+          "subtitle": "Ajuda a reconhecer a pessoa na lista e na agenda. Vê-a o administrador e a própria pessoa na app.",
+          "hint": "Guarda ao escolher. Podes trocá-la ou removê-la quando quiseres.",
+          "noPhoto": "Sem foto, aparecem as iniciais.",
+          "choose": "Escolher foto",
+          "change": "Trocar foto",
+          "remove": "Remover",
+          "removing": "A remover…",
+          "preparing": "A preparar…",
+          "saving": "A guardar…",
+          "errors": {
+            "noPhoto": "Escolhe uma foto.",
+            "fileType": "A foto tem de ser JPEG, PNG ou WebP.",
+            "fileTooBig": "A foto é demasiado pesada. Tenta outra.",
+            "notFound": "Esta pessoa já não está na tua equipa. Recarrega a página.",
+            "upload": "Não foi possível enviar a foto. Tenta outra vez.",
+            "failed": "Não foi possível guardar a foto. Tenta outra vez."
+          }
         }
       }
     },

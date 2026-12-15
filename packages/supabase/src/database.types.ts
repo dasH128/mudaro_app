@@ -732,6 +732,7 @@ export type Database = {
           inactive_since: string | null
           name: string
           phone: string | null
+          photo_path: string | null
           position: Database["public"]["Enums"]["crew_position"]
           updated_at: string
           user_id: string | null
@@ -749,6 +750,7 @@ export type Database = {
           inactive_since?: string | null
           name: string
           phone?: string | null
+          photo_path?: string | null
           position: Database["public"]["Enums"]["crew_position"]
           updated_at?: string
           user_id?: string | null
@@ -765,6 +767,7 @@ export type Database = {
           inactive_since?: string | null
           name?: string
           phone?: string | null
+          photo_path?: string | null
           position?: Database["public"]["Enums"]["crew_position"]
           updated_at?: string
           user_id?: string | null
@@ -2536,6 +2539,14 @@ export type Database = {
           status: Database["public"]["Enums"]["job_status"]
         }[]
       }
+      operator_profile: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          name: string
+          photo_path: string
+          position: Database["public"]["Enums"]["crew_position"]
+        }[]
+      }
       operator_schedule: {
         Args: { p_from: string; p_to: string }
         Returns: {
@@ -2677,6 +2688,10 @@ export type Database = {
           p_reason: Database["public"]["Enums"]["crew_inactive_reason"]
         }
         Returns: undefined
+      }
+      set_crew_member_photo: {
+        Args: { p_file_path: string; p_id: string }
+        Returns: string
       }
       set_inventory_extra: {
         Args: {
