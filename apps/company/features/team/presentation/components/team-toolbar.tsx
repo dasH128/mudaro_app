@@ -2,12 +2,13 @@ import Form from "next/form";
 import Link from "next/link";
 
 import { Icon } from "@/app/components/app-icon";
-import { SortSelect } from "@/app/components/form/sort-select";
+import { SortMenu } from "@/app/components/sort-menu";
 import type { Locale } from "@/app/i18n/config";
 import { ROUTES, localePath } from "@/app/lib/routes";
 import {
   DEFAULT_FILTER,
   FILTERS,
+  DEFAULT_SORT,
   SORTS,
   VIEWS,
   type TeamFilter,
@@ -60,6 +61,7 @@ export function TeamToolbar({ lang, t, filter, q, sort, view, person, counts }: 
         {/* GET a la misma ruta: conserva filtro, vista y persona abierta */}
         <Form action={localePath(lang, ROUTES.team.list)} className="flex flex-wrap items-center gap-2">
           {filter !== DEFAULT_FILTER ? <input type="hidden" name="filter" value={filter} /> : null}
+          {sort !== DEFAULT_SORT ? <input type="hidden" name="sort" value={sort} /> : null}
           {view !== "list" ? <input type="hidden" name="view" value={view} /> : null}
           {person ? <input type="hidden" name="person" value={person} /> : null}
           <label className={`${field} w-52.5 gap-2`}>
@@ -73,11 +75,12 @@ export function TeamToolbar({ lang, t, filter, q, sort, view, person, counts }: 
               className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-field-placeholder"
             />
           </label>
-          <label className={`${field} gap-1.5 text-[13px]`}>
-            <span className="text-muted">{tb.sortLabel}</span>
-            <SortSelect name="sort" value={sort} options={SORTS.map((value) => ({ value, label: tb.sort[value] }))} />
-          </label>
         </Form>
+        <SortMenu
+          label={tb.sortLabel}
+          value={sort}
+          options={SORTS.map((value) => ({ value, label: tb.sort[value], href: teamHref(lang, { filter, q, sort: value, view, person }) }))}
+        />
 
         <div role="group" aria-label={tb.view.label} className="inline-flex gap-1 rounded-full bg-surface-head p-1">
           {VIEWS.map((key) => {

@@ -2,10 +2,10 @@ import Form from "next/form";
 import Link from "next/link";
 
 import { Icon } from "@/app/components/app-icon";
-import { SortSelect } from "@/app/components/form/sort-select";
+import { SortMenu } from "@/app/components/sort-menu";
 import type { Locale } from "@/app/i18n/config";
 import { ROUTES, localePath } from "@/app/lib/routes";
-import { CHIP_FILTERS, DEFAULT_FILTER, SORTS, type ClientFilter, type ClientSort, type ClientSummaryCounts } from "../../domain/clients";
+import { CHIP_FILTERS, DEFAULT_FILTER, DEFAULT_SORT, SORTS, type ClientFilter, type ClientSort, type ClientSummaryCounts } from "../../domain/clients";
 import { clientsHref } from "../clients-href";
 import type { ClientsText } from "../clients-text";
 import { focusRing } from "./clients-parts";
@@ -53,26 +53,30 @@ export function ClientsToolbar({ lang, t, filter, q, sort, client, counts }: Pro
         ) : null}
       </div>
 
-      {/* GET a la misma ruta: conserva el filtro y el cliente abierto */}
-      <Form action={localePath(lang, ROUTES.clients)} className="flex flex-wrap items-center gap-2">
-        {filter !== DEFAULT_FILTER ? <input type="hidden" name="filter" value={filter} /> : null}
-        {client ? <input type="hidden" name="client" value={client} /> : null}
-        <label className={`${field} w-52 gap-2`}>
-          <Icon name="search" size={16} className="text-muted" />
-          <span className="sr-only">{tb.searchLabel}</span>
-          <input
-            type="search"
-            name="q"
-            defaultValue={q}
-            placeholder={tb.searchPlaceholder}
-            className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-field-placeholder"
-          />
-        </label>
-        <label className={`${field} gap-1.5 text-[13px]`}>
-          <span className="text-muted">{tb.sortLabel}</span>
-          <SortSelect name="sort" value={sort} options={SORTS.map((value) => ({ value, label: tb.sort[value] }))} />
-        </label>
-      </Form>
+      <div className="flex flex-wrap items-center gap-2">
+        {/* GET a la misma ruta: conserva el filtro, el orden y el cliente abierto */}
+        <Form action={localePath(lang, ROUTES.clients)} className="flex flex-wrap items-center gap-2">
+          {filter !== DEFAULT_FILTER ? <input type="hidden" name="filter" value={filter} /> : null}
+          {sort !== DEFAULT_SORT ? <input type="hidden" name="sort" value={sort} /> : null}
+          {client ? <input type="hidden" name="client" value={client} /> : null}
+          <label className={`${field} w-52 gap-2`}>
+            <Icon name="search" size={16} className="text-muted" />
+            <span className="sr-only">{tb.searchLabel}</span>
+            <input
+              type="search"
+              name="q"
+              defaultValue={q}
+              placeholder={tb.searchPlaceholder}
+              className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-field-placeholder"
+            />
+          </label>
+        </Form>
+        <SortMenu
+          label={tb.sortLabel}
+          value={sort}
+          options={SORTS.map((value) => ({ value, label: tb.sort[value], href: clientsHref(lang, { filter, q, sort: value, client }) }))}
+        />
+      </div>
     </div>
   );
 }

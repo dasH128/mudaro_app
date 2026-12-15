@@ -4,11 +4,11 @@ import Link from "next/link";
 import { Icon } from "@/app/components/app-icon";
 import type { Locale } from "@/app/i18n/config";
 import { ROUTES, localePath } from "@/app/lib/routes";
-import { SORTS, type QuoteSort } from "@/features/quotes/domain/filters";
+import { DEFAULT_SORT, SORTS, type QuoteSort } from "@/features/quotes/domain/filters";
 import { PROPOSAL_STATUSES, type QuoteStatus } from "@/features/quotes/domain/types";
 import { quotesHref } from "../quotes-href";
 import type { QuotesText } from "../quotes-text";
-import { SortSelect } from "@/app/components/form/sort-select";
+import { SortMenu } from "@/app/components/sort-menu";
 
 type Props = {
   lang: Locale;
@@ -50,29 +50,29 @@ export function QuotesToolbar({ lang, t, status, q, sort, total, counts }: Props
         })}
       </div>
 
-      {/* GET a la misma ruta: filtros y orden viajan en la URL */}
-      <Form action={localePath(lang, ROUTES.quotes.list)} className="flex flex-wrap items-center gap-2">
-        {status ? <input type="hidden" name="status" value={status} /> : null}
-        <label className={`${field} w-52.5 gap-2`}>
-          <Icon name="search" size={16} className="text-muted" />
-          <span className="sr-only">{list.searchLabel}</span>
-          <input
-            type="search"
-            name="q"
-            defaultValue={q}
-            placeholder={list.searchPlaceholder}
-            className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-field-placeholder"
-          />
-        </label>
-        <label className={`${field} gap-1.5 text-[13px]`}>
-          <span className="text-muted">{list.sortLabel}</span>
-          <SortSelect
-            name="sort"
-            value={sort}
-            options={SORTS.map((value) => ({ value, label: list.sort[value] }))}
-          />
-        </label>
-      </Form>
+      <div className="flex flex-wrap items-center gap-2">
+        {/* GET a la misma ruta: filtros y orden viajan en la URL */}
+        <Form action={localePath(lang, ROUTES.quotes.list)} className="flex flex-wrap items-center gap-2">
+          {status ? <input type="hidden" name="status" value={status} /> : null}
+          {sort !== DEFAULT_SORT ? <input type="hidden" name="sort" value={sort} /> : null}
+          <label className={`${field} w-52.5 gap-2`}>
+            <Icon name="search" size={16} className="text-muted" />
+            <span className="sr-only">{list.searchLabel}</span>
+            <input
+              type="search"
+              name="q"
+              defaultValue={q}
+              placeholder={list.searchPlaceholder}
+              className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-field-placeholder"
+            />
+          </label>
+        </Form>
+        <SortMenu
+          label={list.sortLabel}
+          value={sort}
+          options={SORTS.map((value) => ({ value, label: list.sort[value], href: quotesHref(lang, { status, q, sort: value }) }))}
+        />
+      </div>
     </div>
   );
 }
