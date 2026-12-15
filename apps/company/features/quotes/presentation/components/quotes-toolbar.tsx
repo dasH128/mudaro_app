@@ -33,7 +33,7 @@ export function QuotesToolbar({ lang, t, status, q, sort, total, counts }: Props
   ];
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-full border border-line bg-surface p-2">
+    <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[28px] border border-line bg-surface p-2">
       <div role="group" aria-label={list.filterLabel} className="inline-flex flex-wrap gap-1">
         {tabs.map((tab) => {
           const selected = tab.key === status;

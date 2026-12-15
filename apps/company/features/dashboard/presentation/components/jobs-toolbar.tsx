@@ -18,7 +18,7 @@ const field =
 /** Filtros por estado y búsqueda de "Trabalhos de hoje", con el mismo aspecto que las listas. Viajan en la URL. */
 export function JobsToolbar({ lang, t, filter, q, counts }: Props) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-full border border-line bg-surface p-2">
+    <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[28px] border border-line bg-surface p-2">
       <div role="group" aria-label={t.filters.label} className="inline-flex flex-wrap gap-1">
         {JOB_FILTERS.map((key) => {
           const selected = key === filter;

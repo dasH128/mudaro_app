@@ -26,8 +26,7 @@ type Props = {
 };
 
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
-// Con 9 filtros no caben en una fila a anchos medios: la lista se desplaza en horizontal y el foco va por dentro
-// (un contorno exterior lo recortaría el desplazamiento).
+// Con 9 filtros no caben en una fila a anchos medios: la lista se parte en varias filas, sin recortar ninguno.
 const chip =
   "inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[13px] font-bold focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-primary";
 const field =
@@ -43,7 +42,7 @@ export function OrdersToolbar({ lang, t, stage, q, view, total, actionCount, cou
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[28px] border border-line bg-surface p-2">
-      <div role="group" aria-label={t.pipeline.filterLabel} className="flex min-w-0 flex-[1_1_320px] gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div role="group" aria-label={t.pipeline.filterLabel} className="inline-flex min-w-0 flex-wrap gap-1">
         {filters.map((filter) => {
           const selected = filter.key === stage;
           return (

@@ -35,7 +35,7 @@ export function ScheduleToolbar({ lang, t, view, date, show, job, rangeLabel, pr
   const tb = t.toolbar;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-full border border-line bg-surface p-2">
+    <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[28px] border border-line bg-surface p-2">
       <div className="flex flex-wrap items-center gap-2">
         <Link
           href={scheduleHref(lang, { view, show, job })}

@@ -39,7 +39,7 @@ export function TeamToolbar({ lang, t, filter, q, sort, view, person, counts }: 
   const tb = t.toolbar;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-full border border-line bg-surface p-2">
+    <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[28px] border border-line bg-surface p-2">
       <div role="group" aria-label={tb.filterLabel} className="inline-flex flex-wrap gap-1">
         {FILTERS.map((key) => {
           const selected = key === filter;
