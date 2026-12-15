@@ -1967,7 +1967,8 @@
         "jobs30": "Jobs · 30 d",
         "actions": "Actions",
         "viewDetail": "View details of {name}",
-        "open": "Open {name}",
+        "open": "View {name}",
+        "edit": "Edit {name}",
         "jobsWord": {
           "one": "job",
           "other": "jobs"

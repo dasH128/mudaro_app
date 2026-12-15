@@ -1,6 +1,9 @@
 import Link from "next/link";
 
+import { Icon } from "@/app/components/app-icon";
 import type { Locale } from "@/app/i18n/config";
+import { interpolate } from "@/app/i18n/interpolate";
+import { ROUTES, localePath } from "@/app/lib/routes";
 import { lacksPhone, stateOf } from "../../domain/team";
 import type { Person } from "../../domain/types";
 import { teamHref, type TeamParams } from "../team-href";
@@ -47,7 +50,18 @@ export function TeamCards({ lang, t, people, selectedId, params, today, emptyMes
                   : "border border-line"
             }`}
           >
-            <span className="flex items-center gap-3">
+            {/* Por encima del enlace estirado de la tarjeta, que abre el panel */}
+            {member ? (
+              <Link
+                href={localePath(lang, ROUTES.team.edit(person.id))}
+                aria-label={interpolate(t.table.edit, { name: person.name })}
+                title={interpolate(t.table.edit, { name: person.name })}
+                className={`absolute top-3 right-3 z-10 grid size-9 place-items-center rounded-full border border-status-off-border bg-surface text-foreground ${focusRing}`}
+              >
+                <Icon name="pencil" size={16} strokeWidth={2.2} />
+              </Link>
+            ) : null}
+            <span className={`flex items-center gap-3 ${member ? "pr-11" : ""}`}>
               <PersonAvatar person={person} size={44} />
               <span className="flex min-w-0 flex-col">
                 {/* Enlace estirado: toda la tarjeta abre el panel */}

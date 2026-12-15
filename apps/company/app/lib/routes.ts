@@ -37,6 +37,7 @@ export const ROUTES = {
   team: {
     list: "/team",
     new: "/team/new",
+    edit: (id: string) => `/team/${encodeURIComponent(id)}/edit`,
   },
   pricing: "/pricing",
   reports: "/reports",

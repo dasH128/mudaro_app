@@ -4,6 +4,7 @@ import { Icon } from "@/app/components/app-icon";
 import type { Locale } from "@/app/i18n/config";
 import { interpolate, pluralize } from "@/app/i18n/interpolate";
 import { formatInteger } from "@/app/lib/format";
+import { ROUTES, localePath } from "@/app/lib/routes";
 import { daysToExpire, isIdle, lacksPhone, stateOf } from "../../domain/team";
 import type { Person } from "../../domain/types";
 import { teamHref, type TeamParams } from "../team-href";
@@ -33,8 +34,8 @@ type Props = {
 };
 
 // Plantillas de columnas (estáticas para que Tailwind las genere)
-const COLS_FULL = "grid-cols-[minmax(250px,1.7fr)_minmax(210px,1.3fr)_minmax(140px,0.8fr)_minmax(170px,1.1fr)_minmax(130px,0.8fr)_44px]";
-const COLS_COMPACT = "grid-cols-[minmax(230px,1.5fr)_minmax(200px,1.2fr)_minmax(165px,0.9fr)_44px]";
+const COLS_FULL = "grid-cols-[minmax(250px,1.7fr)_minmax(210px,1.3fr)_minmax(140px,0.8fr)_minmax(170px,1.1fr)_minmax(130px,0.8fr)_88px]";
+const COLS_COMPACT = "grid-cols-[minmax(230px,1.5fr)_minmax(200px,1.2fr)_minmax(165px,0.9fr)_88px]";
 
 const cell = "flex min-w-0 flex-col gap-1 px-2.5";
 
@@ -118,15 +119,27 @@ function PersonRow({ lang, t, person, selectedId, params, today, compact }: RowP
         )}
       </div>
 
-      <div role="cell">
+      <div role="cell" className="flex items-center justify-end gap-1 px-1">
         <Link
           href={href}
           scroll={false}
           aria-label={interpolate(t.table.open, { name: person.name })}
-          className={`mx-1 grid size-9 place-items-center rounded-full ${focusRing} ${selected ? "bg-foreground text-background" : "border border-status-off-border bg-surface text-foreground"}`}
+          title={interpolate(t.table.open, { name: person.name })}
+          className={`grid size-9 place-items-center rounded-full ${focusRing} ${selected ? "bg-foreground text-background" : "border border-status-off-border bg-surface text-foreground"}`}
         >
-          <Icon name="chevronRight" size={16} strokeWidth={2.4} />
+          <Icon name="eye" size={16} strokeWidth={2.2} />
         </Link>
+        {/* Un convite pendiente no es una persona editable: solo se consulta */}
+        {member ? (
+          <Link
+            href={localePath(lang, ROUTES.team.edit(person.id))}
+            aria-label={interpolate(t.table.edit, { name: person.name })}
+            title={interpolate(t.table.edit, { name: person.name })}
+            className={`grid size-9 place-items-center rounded-full border border-status-off-border bg-surface text-foreground ${focusRing}`}
+          >
+            <Icon name="pencil" size={16} strokeWidth={2.2} />
+          </Link>
+        ) : null}
       </div>
     </div>
   );

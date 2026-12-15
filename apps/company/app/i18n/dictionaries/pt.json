@@ -1967,7 +1967,8 @@
         "jobs30": "Trabalhos · 30 d",
         "actions": "Ações",
         "viewDetail": "Ver detalhe de {name}",
-        "open": "Abrir {name}",
+        "open": "Ver {name}",
+        "edit": "Editar {name}",
         "jobsWord": {
           "one": "trabalho",
           "other": "trabalhos"
